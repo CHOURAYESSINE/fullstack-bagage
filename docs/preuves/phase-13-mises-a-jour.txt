@@ -1,0 +1,594 @@
+Phase 13 - Mises à jour, 23 décembre 2026. Sorties réelles, sans secret ni adresse de visiteur.
+
+== Tests automatiques et paquets vulnérables, PC
+10.0: Pulling from dotnet/sdk
+10.0.405
+The given project `Bagage.Api` has no vulnerable packages given the current sources.
+The given project `Bagage.Tests` has no vulnerable packages given the current sources.
+    0 Warning(s)
+    0 Error(s)
+Passed!  - Failed:     0, Passed:    54, Skipped:     0, Total:    54, Duration: 1 m 5 s - Bagage.Tests.dll (net10.0)
+
+== Attaques contre la copie d'essai, .NET 10
+OK - Matrice : 15 routes x 5 profils = 75 
+OK - Contrôle : jeton recréé valide 
+OK - JWT falsifiés (9) 
+OK - Entrée « SQL login » : 401 
+OK - Entrée « NUL login » : 400 
+OK - Entrée « type login » : 400 
+OK - Entrée « NUL compte » : 400 
+OK - Entrée « SQL recherche » : 200 
+OK - Entrée « NUL recherche » : 400 
+OK - Entrée « NUL recherche vols » : 400 
+OK - Entrée « NUL recherche comptes » : 400 
+OK - Entrée « NUL passager » : 400 
+OK - Entrée « poids minuscule » : 400 
+OK - Entrée « poids enorme » : 400 
+OK - Entrée « poids NaN » : 400 
+OK - Entrée « motif NUL » : 400 
+OK - Entrée « statut objet » : 400 
+OK - Entrée « NUL vol » : 400 
+OK - Entrée « date max » : 400 
+OK - Entrée « unicode seul » : 400 
+OK - Entrée « corps vide » : 400 
+OK - Entrée « null » : 400 
+OK - Entrée « page » : 400 
+OK - Entrée « page neg » : 400 
+OK - Entrée « role null » : 400 
+OK - Entrée « mdp null » : 400 
+OK - Corps de 31 Mo : 413 
+OK - Suivi : champs publics seulement 
+OK - Suivi : 60 par minute 
+OK - Verrouillage après 5 échecs 
+OK - Autre poste non bloqué 
+   Force brute répartie :  {401: 60} puis bon mot de passe : 200
+OK - Temps compte connu 586 ms / inconnu 545 ms 
+OK - 20 changements simultanés : un seul gagnant 
+OK - Compte désactivé : jeton refusé aussitôt 
+OK - Adresse /swagger : 404 
+OK - Adresse /swagger/v1/swagger.json : 404 
+OK - Adresse /openapi : 404 
+OK - Adresse /metrics : 404 
+OK - Adresse /api/../health/ready : 200 
+OK - Adresse /.env : 404 
+OK - Mot de passe courant refusé (Password1234) 
+OK - Identifiant avec une lettre cyrillique imitant le a : refusé 
+OK - Compte SQL de l'application : historique impossible à effacer
+OK - Création de compte écrite dans le journal, sans mot de passe
+OK - Conteneurs d'essai supprimés
+
+== Trivy, image de l’API
+avant-phase13 (total, corrigeables) : ({'LOW': 97, 'MEDIUM': 108, 'HIGH': 11, 'UNKNOWN': 12, 'CRITICAL': 1}, {})
+phase04, .NET 10 (total, corrigeables) : ({'MEDIUM': 39, 'LOW': 5}, {})
+
+== Empreintes avant les travaux (nombre de lignes : md5)
+{
+  "roles": "4:eb39fc107ecafb7eaee425ae01a8bf64",
+  "users": "22:6ca0e21c7a047762cc161714eb48459c",
+  "vols": "9:b36eae890199855703bf1ea04fbdae71",
+  "bagages": "16:6e08b927904a447ff9318bfe4a944df0",
+  "historique_statuts": "54:7b6473cb2f280cd30fc1fd5996432d06"
+}
+
+== Installation de .NET 10 sur le serveur
+docker.io/library/fullstack-bagage-api:avant-phase13
+INFO[0000] Importing image(s) into cluster 'bagage'     
+INFO[0000] Starting new tools node...                   
+INFO[0000] Starting node 'k3d-bagage-tools'             
+INFO[0001] Saving 1 image(s) from runtime...            
+INFO[0014] Importing images into nodes...               
+INFO[0014] Importing images from tarball '/k3d/images/k3d-bagage-images-20261223131229.tar' into node 'k3d-bagage-server-0'... 
+INFO[0025] Removing the tarball(s) from image volume... 
+INFO[0026] Removing k3d-tools node...                   
+INFO[0026] Successfully imported image(s)               
+INFO[0026] Successfully imported 1 image(s) into 1 cluster(s) 
+docker.io/library/fullstack-bagage-api             avant-phase12       3f7c085c5f014       232MB
+docker.io/library/fullstack-bagage-api             avant-phase13       3744de6f64d1d       260MB
+docker.io/library/fullstack-bagage-api             phase04             55096fcaf5c5b       254MB
+job.batch "migrate" deleted from bagage namespace
+job.batch/migrate created
+job.batch/migrate condition met
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: Microsoft.EntityFrameworkCore.Migrations[20405]
+      No migrations were applied. The database is already up to date.
+deployment.apps/api restarted
+Waiting for deployment "api" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 0 of 1 updated replicas are available...
+deployment "api" successfully rolled out
+Microsoft.AspNetCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+NAME                     READY   STATUS      RESTARTS   AGE
+agents-688686fb4-9qbpz   1/1     Running     0          105m
+api-cd6d6fdfb-9f577      1/1     Running     0          13s
+db-0                     1/1     Running     0          11h
+migrate-gc7zf            0/1     Completed   0          20s
+public-59995fb58-xmzsq   1/1     Running     0          58m
+      Executed DbCommand (4ms) [Parameters=[@ToUpperInvariant='?'], CommandType='Text', CommandTimeout='30']
+      SELECT b."Id", b."CreeLe", b."NomPassager", b."PoidsKg", b."Statut", b."TrackingId", b.xmin, b."VolId"
+      FROM bagages AS b
+      WHERE b."TrackingId" = @ToUpperInvariant
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+OK - empreintes identiques
+sonde : 11 404 7 502
+OK - Site public accessible en HTTPS
+OK - Suivi public relié à la base
+OK - API et interfaces prêtes dans Kubernetes
+OK - PostgreSQL prêt
+OK - Sauvegarde chiffrée de moins de 26 heures
+OK - Certificat TLS valable plus de 14 jours
+OK - Disque utilisé à moins de 85 %
+FIN code 0
+
+== Mise à jour de k3s
+k3d-bagage-server-0 : rancher/k3s:v1.35.5-k3s1 vers rancher/k3s:v1.35.12-k3s1
+OK - k3s v1.35.12-k3s1, tous les pods prêts, en 69 s.
+Copie des données, en clair : /opt/fullstack-bagage/work/k3s-avant-20261223T131350Z.tar. La supprimer après les contrôles.
+NAME                  STATUS   ROLES           AGE   VERSION
+k3d-bagage-server-0   Ready    control-plane   12h   v1.35.12+k3s1
+NAMESPACE     NAME                                     READY   STATUS    RESTARTS      AGE
+bagage        agents-688686fb4-lf7zf                   1/1     Running   1 (33s ago)   72s
+bagage        api-cd6d6fdfb-t8m4l                      1/1     Running   0             72s
+bagage        db-0                                     1/1     Running   0             70s
+bagage        public-59995fb58-m57mn                   1/1     Running   2 (28s ago)   72s
+kube-system   coredns-5cb5d68b4b-nhqd2                 1/1     Running   0             46s
+kube-system   local-path-provisioner-9669574b5-jlkzf   1/1     Running   0             46s
+kube-system   metrics-server-64559d4cb6-mgvwm          1/1     Running   0             45s
+k3d-bagage-server-0 rancher/k3s:v1.35.12-k3s1 Up 57 seconds
+k3d-bagage-serverlb ghcr.io/k3d-io/k3d-proxy:5.9.0 Up 58 minutes
+34713f12bcc56e6e02331fa5283039b973600fd0d0c560947586606e9150c785 /var/lib/cni
+6f863e727ce849db7a5a094d90970af288dd41417222e3d7899dc9b6e45daa9a /var/lib/kubelet
+df9b3fb84ff26c879805e548af0679b85c490707ed035f74c7a299d2c389a03a /var/lib/rancher/k3s
+429d383c301d097f35ffb042a669aa0e88b13f93566e4f6a41d1e4e078261727 /var/log
+k3d-bagage-images /k3d/images
+unless-stopped 172.20.0.2
+time="2026-12-23T13:15:04Z" level=warning msg="Cluster CA certificate is not trusted by the host CA bundle, but the token does not include a CA hash. Use the full token from the server's node-token file to enable Cluster CA validation."
+Encryption Status: Enabled
+Current Rotation Stage: start
+Server Encryption Hashes: All hashes match
+OK - empreintes identiques
+sonde : 46 000 7 404 3 502
+net10 indisponible 9 s
+k3s indisponible 67 s
+OK - Site public accessible en HTTPS
+OK - Suivi public relié à la base
+OK - API et interfaces prêtes dans Kubernetes
+OK - PostgreSQL prêt
+OK - Sauvegarde chiffrée de moins de 26 heures
+OK - Certificat TLS valable plus de 14 jours
+OK - Disque utilisé à moins de 85 %
+OK - Sauvegarde chiffree presente
+OK - Pare-feu UFW actif
+OK - Droits DB : historique ajout seul, sans CREATE
+Bilan : 29 OK, 0 ECHEC
+FIN code 0
+
+== Mise à jour du système, lignes utiles
+GRUB 
+79 upgraded, 8 newly installed, 0 to remove and 0 not upgraded.
+Found linux image: /boot/vmlinuz-7.0.0-56-generic
+Found linux image: /boot/vmlinuz-7.0.0-48-generic
+Found initrd image: /boot/initrd.img-7.0.0-48-generic
+Found linux image: /boot/vmlinuz-7.0.0-28-generic
+Found initrd image: /boot/initrd.img-7.0.0-28-generic
+Installing for i386-pc platform.
+Installation finished. No error reported.
+Found linux image: /boot/vmlinuz-7.0.0-56-generic
+Found linux image: /boot/vmlinuz-7.0.0-48-generic
+Found initrd image: /boot/initrd.img-7.0.0-48-generic
+Found linux image: /boot/vmlinuz-7.0.0-28-generic
+Found initrd image: /boot/initrd.img-7.0.0-28-generic
+Found linux image: /boot/vmlinuz-7.0.0-56-generic
+Found initrd image: /boot/initrd.img-7.0.0-56-generic
+Found linux image: /boot/vmlinuz-7.0.0-48-generic
+Found initrd image: /boot/initrd.img-7.0.0-48-generic
+Found linux image: /boot/vmlinuz-7.0.0-28-generic
+Found initrd image: /boot/initrd.img-7.0.0-28-generic
+=== apt code 0
+FIN code 0
+
+== Paquets installés ou mis à jour (nom, version)
+apparmor 5.0.2-0ubuntu1~26.04.1
+apt 3.2.2ubuntu0.1
+base-files 14ubuntu6.3
+bpftool 7.7.0+7.0.0-56.56
+console-setup 1.237ubuntu3.1
+console-setup-linux 1.237ubuntu3.1
+dirmngr 2.4.8-4ubuntu3.2
+distro-info 1.15ubuntu0.1
+dmidecode 3.6-2ubuntu1
+fwupd 2.1.6-3ubuntu4~26.04.1
+gir1.2-packagekitglib-1.0 1.3.4-3ubuntu1.2
+gnupg 2.4.8-4ubuntu3.2
+gnupg-l10n 2.4.8-4ubuntu3.2
+gnupg-utils 2.4.8-4ubuntu3.2
+gpg 2.4.8-4ubuntu3.2
+gpg-agent 2.4.8-4ubuntu3.2
+gpg-wks-client 2.4.8-4ubuntu3.2
+gpgconf 2.4.8-4ubuntu3.2
+gpgsm 2.4.8-4ubuntu3.2
+gpgv 2.4.8-4ubuntu3.2
+grub-pc 2.14-2ubuntu2.1
+grub-pc-bin 2.14-2ubuntu2.1
+grub2-common 2.14-2ubuntu2.1
+keyboard-configuration 1.237ubuntu3.1
+libapparmor1:amd64 5.0.2-0ubuntu1~26.04.1
+libapt-pkg7.0:amd64 3.2.2ubuntu0.1
+libaudit-common 1:4.1.2-1ubuntu0.1
+libaudit1:amd64 1:4.1.2-1ubuntu0.1
+libdrm-amdgpu1:amd64 2.4.134-3~ubuntu0.26.04.1
+libdrm-common 2.4.134-3~ubuntu0.26.04.1
+libdrm2:amd64 2.4.134-3~ubuntu0.26.04.1
+libflashrom1:amd64 1.6.0-2ubuntu1.1
+libfwupd3:amd64 2.1.6-3ubuntu4~26.04.1
+libldap-common 2.6.13+dfsg-0ubuntu0.26.04.1
+libldap2:amd64 2.6.13+dfsg-0ubuntu0.26.04.1
+libnetplan1:amd64 1.2-1ubuntu5.1
+libnss-systemd:amd64 259.9-0ubuntu0.1
+libpackagekit-glib2-18:amd64 1.3.4-3ubuntu1.2
+libpam-systemd:amd64 259.9-0ubuntu0.1
+libsystemd-shared:amd64 259.9-0ubuntu0.1
+libsystemd0:amd64 259.9-0ubuntu0.1
+libudev1:amd64 259.9-0ubuntu0.1
+linux-headers-7.0.0-56 7.0.0-56.56
+linux-headers-7.0.0-56-generic 7.0.0-56.56
+linux-headers-generic 7.0.0-56.56
+linux-headers-virtual 7.0.0-56.56
+linux-image-7.0.0-56-generic 7.0.0-56.56
+linux-image-virtual 7.0.0-56.56
+linux-libc-dev:amd64 7.0.0-56.56
+linux-main-modules-v4l2loopback-7.0.0-56-generic 7.0.0-56.56
+linux-main-modules-zfs-7.0.0-56-generic 7.0.0-56.56
+linux-modules-7.0.0-56-generic 7.0.0-56.56
+linux-perf 7.0.0-56.56
+linux-tools-7.0.0-56 7.0.0-56.56
+linux-tools-7.0.0-56-generic 7.0.0-56.56
+linux-tools-common 7.0.0-56.56
+linux-virtual 7.0.0-56.56
+mdadm 4.5-5ubuntu1.1
+motd-news-config 14ubuntu6.3
+netplan-generator 1.2-1ubuntu5.1
+netplan.io 1.2-1ubuntu5.1
+open-vm-tools 2:13.0.10-1ubuntu1.1
+packagekit 1.3.4-3ubuntu1.2
+python-apt-common 3.1.0ubuntu1.1
+python3-apt 3.1.0ubuntu1.1
+python3-distro-info 1.15ubuntu0.1
+python3-distupgrade 1:26.04.27
+python3-netplan 1.2-1ubuntu5.1
+python3-software-properties 0.120.2
+qemu-guest-agent 1:10.2.1+ds-1ubuntu3.4
+snapd 2.78+ubuntu26.04
+software-properties-common 0.120.2
+systemd 259.9-0ubuntu0.1
+systemd-cryptsetup 259.9-0ubuntu0.1
+systemd-resolved 259.9-0ubuntu0.1
+systemd-sysv 259.9-0ubuntu0.1
+tmux 3.6a-2ubuntu0.3
+ubuntu-helper-virt-hwe 1:10.2.1+ds-1ubuntu4.4
+ubuntu-kernel-accessories 1.570.4
+ubuntu-minimal 1.570.4
+ubuntu-pro-client 38ubuntu0~26.04
+ubuntu-pro-client-l10n 38ubuntu0~26.04
+ubuntu-release-upgrader-core 1:26.04.27
+ubuntu-server 1.570.4
+ubuntu-standard 1.570.4
+ubuntu-virt 1:10.2.1+ds-1ubuntu3.4
+udev 259.9-0ubuntu0.1
+
+== Redémarrage unique, secondes après la commande
+{
+  "debutUtc": "2026-12-23T13:20:31Z",
+  "coupure": {
+    "suivi public (API et base)": 4,
+    "interface interne par le VPN": 6,
+    "site HTTPS": 8
+  },
+  "retour": {
+    "SSH (nouveau démarrage)": 30,
+    "site HTTPS": 60,
+    "suivi public (API et base)": 61,
+    "interface interne par le VPN": 62
+  }
+}
+
+== Contrôle du serveur après redémarrage
+OK - Nouvel identifiant de démarrage
+   noyau 7.0.0-56-generic, up 0 minutes
+OK - Cinq tables, empreintes identiques à celles d’avant
+OK - Pods prêts : agents, api, db, public
+OK - Quatre minuteries actives
+OK - Pare-feu et Docker actifs
+OK - autre site : 7 conteneurs présents et toujours arrêtés
+OK - Volumes Docker tous présents
+Bilan serveur : 7 OK, 0 ECHEC
+(relevé à 13:21 UTC, avant la recette ; la recette ajoute ensuite ses données fictives)
+
+== VPN actif, recette, VPN coupé, VPN rétabli
+== VPN actif
+OK - Site public HTTPS avec certificat reconnu
+OK - Connexion administrateur via WireGuard Internet direct
+OK - API privee avec JWT autorise
+OK - Faux JWT refuse dans le VPN
+OK - Sans JWT refuse dans le VPN
+OK - Handshake WireGuard recent
+OK - Endpoint WireGuard direct OVH
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+== RECETTE
+OK - Connexion administrateur initial
+OK - Creation compte fictif Superviseur
+OK - Connexion Superviseur
+OK - Creation compte fictif AgentEnregistrement
+OK - Connexion AgentEnregistrement
+OK - Creation compte fictif AgentTri
+OK - Connexion AgentTri
+OK - Creation compte fictif Administrateur
+OK - Connexion Administrateur
+OK - Superviseur cree vol
+OK - Agent tri ne cree pas de vol
+OK - Administrateur sans droits metier
+OK - Superviseur sans gestion des comptes
+OK - Agent enregistrement sans liste globale
+OK - Sans JWT : API privee refusee
+OK - JWT signature falsifiee refuse
+OK - Enregistrement bagage par role autorise
+OK - Agent enregistrement sans mise a jour statut
+OK - Saut etape agent tri refuse
+OK - Cycle normal vers trie
+OK - Cycle normal vers charge
+OK - Cycle normal vers en_vol
+OK - Cycle normal vers livre
+OK - Repetition meme statut refusee
+OK - Historique complet : cinq evenements
+OK - Tracabilite : agent et date sur chaque evenement
+OK - Suivi public livre et cinq evenements
+OK - Suivi public sans identite, motif ou agent
+OK - Enregistrement bagage par role autorise
+OK - Declaration perdu depuis enregistre
+OK - Recuperation sans motif superviseur refusee
+OK - Recuperation motivee par superviseur
+OK - Anomalie conservee avec motif dans historique prive
+OK - Filtrage par vol et statut
+OK - Poids invalide refuse
+OK - Public refuse users avec JWT valide
+OK - Public refuse vols avec JWT valide
+OK - Public refuse bagages avec JWT valide
+OK - Public refuse auth/login avec JWT valide
+OK - Ecriture suivi public interdite
+OK - Tracking malforme retourne 404
+OK - Desactivation du compte agent tri
+OK - Compte desactive : session en cours refusee
+OK - Compte desactive : bon mot de passe refuse
+Attente du renouvellement de la fenetre de limitation avant le test de verrouillage.
+OK - Compte fictif de verrouillage cree
+OK - Echec connexion 1
+OK - Echec connexion 2
+OK - Echec connexion 3
+OK - Echec connexion 4
+OK - Echec connexion 5
+OK - Verrouillage refuse mot de passe correct
+OK - Limitation debit connexion
+Comptes de recette desactives : 5 sur 5
+== VPN coupe
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+OK - Temoin : service detecte sur le port 443
+OK - Aucun service sur le port TCP 5432
+OK - Aucun service sur le port TCP 8080
+OK - Aucun service sur le port TCP 8443
+OK - Aucun service sur le port TCP 5005
+OK - Aucun service sur le port TCP 6443
+OK - Aucun service sur le port TCP 16443
+OK - Aucun service sur le port TCP 31443
+OK - Aucun service sur le port TCP 31820
+OK - Swagger non publie
+== VPN retabli
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+OK - Site public HTTPS avec certificat reconnu
+OK - Meme JWT accepte apres retablissement du VPN
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+
+== Supervision et adresse des visiteurs
+OK - Site public accessible en HTTPS
+OK - Suivi public relié à la base
+OK - API et interfaces prêtes dans Kubernetes
+OK - PostgreSQL prêt
+OK - Sauvegarde chiffrée de moins de 26 heures
+OK - Certificat TLS valable plus de 14 jours
+OK - Disque utilisé à moins de 85 %
+Vraie adresse du PC trouvée dans le journal du site public après une requête : IPv4 oui, IPv6 oui (adresses non affichées)
+
+== Capture 15
+2026-12-23T14:24:58.7075529+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/etat.sh
+Ubuntu 26.04.1 LTS | 2 processeurs | 3.7Gi de memoire, 2.7Gi disponibles | disque libre 24G
+
+NAME                  STATUS   ROLES           AGE   VERSION
+k3d-bagage-server-0   Ready    control-plane   12h   v1.35.12+k3s1
+
+NAME                     READY   STATUS    RESTARTS        AGE
+agents-688686fb4-njzvl   1/1     Running   0               4m26s
+api-cd6d6fdfb-xg5ll      1/1     Running   0               4m26s
+db-0                     1/1     Running   0               4m24s
+public-59995fb58-xvkvw   1/1     Running   1 (3m44s ago)   4m26s
+
+NAME        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                         AGE
+agents      ClusterIP   10.43.161.183   <none>        8443/TCP                        12h
+api         ClusterIP   10.43.132.90    <none>        8080/TCP                        12h
+db          ClusterIP   10.43.123.176   <none>        5432/TCP                        12h
+public      NodePort    10.43.43.92     <none>        8443:31443/TCP,8444:31444/TCP   12h
+wireguard   NodePort    10.43.177.11    <none>        51820:31820/UDP                 12h
+
+== Capture 25
+2026-12-23T14:25:13.9684708+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo python3 /opt/fullstack-bagage/scripts/Inspect-Ovh.py
+OK - api : pod pret
+OK - api : conteneurs applicatifs non-root
+OK - api : systeme de fichiers applicatif en lecture seule
+OK - api : aucun jeton de service account monte
+OK - public : pod pret
+OK - public : conteneurs applicatifs non-root
+OK - public : systeme de fichiers applicatif en lecture seule
+OK - public : aucun jeton de service account monte
+OK - agents : pod pret
+OK - agents : conteneurs applicatifs non-root
+OK - agents : systeme de fichiers applicatif en lecture seule
+OK - agents : aucun jeton de service account monte
+OK - db : pod pret
+OK - db : conteneurs applicatifs non-root
+OK - db : systeme de fichiers applicatif en lecture seule
+OK - db : aucun jeton de service account monte
+OK - api : service ClusterIP prive
+OK - db : service ClusterIP prive
+OK - agents : service ClusterIP prive
+OK - Policy refuse par defaut ingress et egress presente
+OK - Repartiteur : vraie adresse des visiteurs transmise
+OK - SSH par cle uniquement et root interdit
+OK - bagage-backup.timer actif
+OK - bagage-supervision.timer actif
+OK - bagage-acces.timer actif
+OK - certbot.timer actif
+OK - Sauvegarde chiffree presente
+OK - Pare-feu UFW actif
+OK - Droits DB : historique ajout seul, sans CREATE
+Bilan : 29 OK, 0 ECHEC
+
+== Capture 35
+2026-12-23T14:24:58.9559807+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\scripts\Controle-Exterieur.py vps-4143f12d.vps.ovh.ca
+OK - TLS 1.0 refusé : TLSV1_ALERT_PROTOCOL_VERSION
+OK - TLS 1.1 refusé : TLSV1_ALERT_PROTOCOL_VERSION
+OK - TLS 1.2 accepté : ECDHE-ECDSA-AES256-GCM-SHA384
+OK - TLS 1.3 accepté : TLS_AES_256_GCM_SHA384
+OK - Suites TLS 1.2 : 3 acceptées sur 137, toutes modernes
+OK - Certificat reconnu, au bon nom, valable plus de 14 jours : Let's Encrypt, 89 jours
+OK - En-tête strict-transport-security
+OK - En-tête x-content-type-options
+OK - En-tête x-frame-options
+OK - En-tête referrer-policy
+OK - En-tête permissions-policy
+OK - En-tête cross-origin-opener-policy
+OK - En-tête content-security-policy
+OK - Version du serveur non affichée
+OK - Méthode POST refusée : [405, 403]
+OK - Méthode PUT refusée : [405, 403]
+OK - Méthode DELETE refusée : [405, 403]
+OK - Méthode PATCH refusée : [405, 403]
+OK - Méthode TRACE refusée : [405, 405]
+OK - Méthode CONNECT refusée : [400, 400]
+OK - Routes internes : 6 adresses, aucune n’atteint l’API
+OK - Chemins déguisés vers les routes internes : 24 adresses, aucune n’atteint l’API
+OK - En-têtes de réécriture ignorés
+OK - Fichiers sensibles : 18 adresses, aucun contenu
+OK - Requête ambiguë refusée (Content-Length et Transfer-Encoding) : [400]
+OK - Requête ambiguë refusée (deux Content-Length) : [400]
+OK - Requête ambiguë refusée (Transfer-Encoding inconnu) : [501]
+OK - Requête ambiguë refusée (espace avant les deux-points) : [400]
+OK - Erreurs sans détail technique : [404, 404, 400, 400, 413]
+OK - WireGuard muet pour un inconnu (UDP 52820)
+OK - Débit des routes internes limité : rafale de 200 requêtes : 121 refus 404, 79 refus 429 en 4.3 s
+OK - Site public disponible juste après la rafale
+Bilan du 23/12/2026 14:26 : 32 OK, 0 ECHEC
+
+== Capture 36
+2026-12-23T14:25:45.6172879+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/scripts/Controle-Interieur.sh
+OK - Aucune mise à jour de sécurité en attente
+OK - Mises à jour de sécurité automatiques actives
+OK - Aucun redémarrage en attente
+OK - Ports ouverts sur Internet : 22 et 443 en TCP, 52820 en UDP seulement
+OK - Pare-feu actif, entrées refusées par défaut
+OK - SSH : mot de passe et root interdits
+OK - Un seul compte root, une seule clé SSH autorisée
+OK - SSH : aucun échange de clés ni chiffrement ancien
+INFO - SSH, 24 dernières heures : 4966 essais étrangers refusés, 1 connexion(s) par mot de passe avant son interdiction
+OK - Secrets, clés et sauvegardes lisibles par root seulement
+OK - Accès administrateur Kubernetes lisible par root seulement
+OK - Aucun fichier système modifiable par tous
+OK - Socket Docker monté dans aucun conteneur
+INFO - Conteneurs Docker privilégiés : 2 (nœud et répartiteur k3d, nécessaires à k3d)
+OK - Pods : aucun privilège, sans root, lecture seule, sans jeton Kubernetes
+OK - Réseau des pods fermé par défaut
+OK - Secrets Kubernetes chiffrés sur le disque
+OK - Aucun droit Kubernetes donné à l'application
+OK - Compte SQL de l'application sans privilège
+INFO - Versions : Docker 29.1.3, k3s v1.35.12+k3s1, PostgreSQL 16.16, nginx/1.30.9
+INFO - VPN : pair 10.77.0.2/32 autorisé, dernier contact 23/12/2026 13:24 UTC
+INFO - VPN : pair 10.77.0.3/32 autorisé, dernier contact jamais
+INFO - Comptes Administrateur : 2 actifs, 4 désactivés
+INFO - Comptes AgentEnregistrement : 1 actifs, 6 désactivés
+INFO - Comptes AgentTri : 1 actifs, 8 désactivés
+INFO - Comptes Superviseur : 1 actifs, 4 désactivés
+INFO - Comptes de recette encore actifs : 0
+Bilan du 23/12/2026 13:26 UTC : 17 OK, 0 ECHEC
+
+== Capture 37
+2026-12-23T14:24:58.9549707+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\net10.py
+PC, base PostgreSQL jetable :
+   SDK .NET 10.0.405
+   Test run for /src/back/Bagage.Tests/bin/Debug/net10.0/Bagage.Tests.dll (.NETCoreApp,Version=v10.0)
+   Passed!  - Failed:     0, Passed:    54, Skipped:     0, Total:    54, Duration: 55 s - Bagage.Tests.dll (net10.0)
+Serveur, dans le pod de l'API :
+   Microsoft.AspNetCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+   Microsoft.NETCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+   NAME                  READY   STATUS    RESTARTS   AGE
+   api-cd6d6fdfb-xg5ll   1/1     Running   0          7m4s
+
+== Capture 38
+2026-12-23T14:26:09.9063002+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo cat /opt/fullstack-bagage/work/k3s-mise-a-jour.log
+k3d-bagage-server-0 : rancher/k3s:v1.35.5-k3s1 vers rancher/k3s:v1.35.12-k3s1
+OK - k3s v1.35.12-k3s1, tous les pods prêts, en 69 s.
+Copie des données, en clair : /opt/fullstack-bagage/work/k3s-avant-20261223T131350Z.tar. La supprimer après les contrôles.
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo docker exec k3d-bagage-server-0 kubectl get nodes
+NAME                  STATUS   ROLES           AGE   VERSION
+k3d-bagage-server-0   Ready    control-plane   12h   v1.35.12+k3s1
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo docker exec k3d-bagage-server-0 kubectl get pods -A
+NAMESPACE     NAME                                     READY   STATUS    RESTARTS       AGE
+bagage        agents-688686fb4-njzvl                   1/1     Running   0              5m47s
+bagage        api-cd6d6fdfb-xg5ll                      1/1     Running   0              5m47s
+bagage        db-0                                     1/1     Running   0              5m45s
+bagage        public-59995fb58-xvkvw                   1/1     Running   1 (5m5s ago)   5m47s
+kube-system   coredns-5cb5d68b4b-f55vx                 1/1     Running   0              5m46s
+kube-system   local-path-provisioner-9669574b5-s5ng7   1/1     Running   0              5m46s
+kube-system   metrics-server-64559d4cb6-p5m9r          1/1     Running   0              5m46s
+
+== Capture 39
+2026-12-23T14:25:05.1734903+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/systeme.sh
+Système : Ubuntu 26.04.1 LTS
+Noyau : 7.0.0-56-generic, démarré le 23/12/2026 à 13:20 UTC
+Docker : 29.1.3, k3s : v1.35.12+k3s1
+Paquets en attente : 0
+Redémarrage demandé : non
+Services système en échec : 0
+Pare-feu : active, minuteries actives : 4 sur 4
+
+NAME                  STATUS   ROLES           AGE   VERSION
+k3d-bagage-server-0   Ready    control-plane   12h   v1.35.12+k3s1
+
+NAMESPACE     NAME                                     READY   STATUS    RESTARTS        AGE
+bagage        agents-688686fb4-njzvl                   1/1     Running   0               4m35s
+bagage        api-cd6d6fdfb-xg5ll                      1/1     Running   0               4m35s
+bagage        db-0                                     1/1     Running   0               4m33s
+bagage        public-59995fb58-xvkvw                   1/1     Running   1 (3m53s ago)   4m35s
+kube-system   coredns-5cb5d68b4b-f55vx                 1/1     Running   0               4m34s
+kube-system   local-path-provisioner-9669574b5-s5ng7   1/1     Running   0               4m34s
+kube-system   metrics-server-64559d4cb6-p5m9r          1/1     Running   0               4m34s

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Sockets;
-using IPNetwork = Microsoft.AspNetCore.HttpOverrides.IPNetwork;
 
 namespace Bagage.Api;
 
@@ -30,6 +29,9 @@ public static class ClientAddress
             var prefix = max;
             if (parts.Length == 2 && (!int.TryParse(parts[1], out prefix) || prefix < 8 || prefix > max))
                 throw new InvalidOperationException($"Proxies__Connus contient un préfixe invalide : {entry}");
-            return new IPNetwork(address, prefix);
+            // .NET refuse un réseau dont l'adresse dépasse le préfixe (10.0.0.5/8) : ces bits sont mis à zéro.
+            var octets = address.GetAddressBytes();
+            for (var bit = prefix; bit < max; bit++) octets[bit / 8] &= (byte)~(0x80 >> bit % 8);
+            return new IPNetwork(new IPAddress(octets), prefix);
         }).ToList();
 }

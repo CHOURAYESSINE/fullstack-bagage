@@ -16,7 +16,7 @@
 
 ## Décisions retenues pour la phase 1
 
-- .NET 8 conservé comme demandé ; aucun passage implicite à .NET 9.
+- .NET 8 demandé par le sujet ; passage à .NET 10 le 23 décembre 2026, car .NET 8 n'est plus maintenu (phase 13).
 - Entity Framework Core avec migrations et fournisseur PostgreSQL Npgsql.
 - Hashage des mots de passe avec PasswordHasher d'ASP.NET Core Identity.
 - JWT à durée de vie de 15 minutes, validation signature/émetteur/destinataire/expiration.

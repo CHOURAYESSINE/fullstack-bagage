@@ -16,7 +16,7 @@ Le code, les scripts et les guides sont conservés dans `C:\Users\User\Desktop\f
 
 | Couche | Réalisation |
 |---|---|
-| API | ASP.NET Core .NET 8, Entity Framework Core 8 et Npgsql |
+| API | ASP.NET Core .NET 10, Entity Framework Core 10 et Npgsql |
 | Base | PostgreSQL 16, migrations et compte applicatif à privilèges limités |
 | Interfaces | Deux applications Angular distinctes, public et agents |
 | Authentification | Mot de passe haché, JWT signé à durée limitée, autorisation par rôle |

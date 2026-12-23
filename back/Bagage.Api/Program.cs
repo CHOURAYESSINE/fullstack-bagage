@@ -26,6 +26,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 64 * 1024);
 var connection = builder.Configuration.GetConnectionString("Bagage")
     ?? throw new InvalidOperationException("Configurer ConnectionStrings__Bagage.");
+// Npgsql 10 essaie Kerberos par défaut ; il n'est ni utilisé ni installé dans l'image.
+connection = new NpgsqlConnectionStringBuilder(connection) { GssEncryptionMode = GssEncryptionMode.Disable }.ConnectionString;
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "";
 if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
     throw new InvalidOperationException("Configurer Jwt__Key avec au moins 32 octets aléatoires.");
@@ -43,10 +45,10 @@ builder.Services.AddScoped<IPasswordHasher<Agent>, PasswordHasher<Agent>>();
 builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = LoginGuard.Iterations);
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
 {
     Title = "Gestion sécurisée des bagages — API", Version = "v1",
-    Description = "API .NET 8 et PostgreSQL. Les boutons Try it out exécutent de vraies requêtes."
+    Description = "API .NET 10 et PostgreSQL. Les boutons Try it out exécutent de vraies requêtes."
 }));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
@@ -79,9 +81,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
     o.ForwardLimit = 1;
-    o.KnownNetworks.Clear();
+    o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
-    foreach (var network in proxies) o.KnownNetworks.Add(network);
+    foreach (var network in proxies) o.KnownIPNetworks.Add(network);
 });
 builder.Services.AddRateLimiter(o =>
 {

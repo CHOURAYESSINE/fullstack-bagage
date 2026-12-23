@@ -17,7 +17,7 @@ if ! command -v k3d >/dev/null; then
 fi
 docker load -i images.tar.gz
 if ! k3d cluster list -o json | python3 -c 'import json,sys;sys.exit(0 if any(c["name"]=="bagage" for c in json.load(sys.stdin)) else 1)'; then
-  k3d cluster create bagage --image rancher/k3s:v1.35.5-k3s1 --servers 1 --agents 0 --api-port 127.0.0.1:16443 --port '443:31443@server:0' --port '52820:31820/udp@server:0' --k3s-arg '--disable=traefik@server:0' --k3s-arg '--disable=servicelb@server:0' --k3s-arg '--secrets-encryption@server:0' --wait --timeout 300s
+  k3d cluster create bagage --image rancher/k3s:v1.35.12-k3s1 --servers 1 --agents 0 --api-port 127.0.0.1:16443 --port '443:31443@server:0' --port '52820:31820/udp@server:0' --k3s-arg '--disable=traefik@server:0' --k3s-arg '--disable=servicelb@server:0' --k3s-arg '--secrets-encryption@server:0' --wait --timeout 300s
 fi
 for image in fullstack-bagage-api:phase04 fullstack-bagage-network-tools:latest fullstack-bagage-public:latest fullstack-bagage-agents:latest postgres:16; do
   k3d image import "$image" -c bagage

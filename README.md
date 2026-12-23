@@ -6,7 +6,9 @@ Exécuter les commandes depuis la racine du projet.
 
 ## Mise à jour du 23 décembre 2026
 
-**Phase 12 — Contrôle de sécurité.** Le 23 décembre 2026 : contrôle interne avec un regard extérieur, assisté par un outil d'IA, pas un audit indépendant. 45 attaques et contrôles réussis sur une copie d'essai (11 échecs avant correction), 32 contrôles depuis Internet et 17 dans le serveur. Aucun constat de gravité élevée. Chaque visiteur a maintenant sa propre limite de débit ; quelques points restent à décider. Voir [la phase 12](docs/phases/12-controle-securite.md).
+**Phase 12 — Contrôle de sécurité.** Le 23 décembre 2026 : contrôle interne avec un regard extérieur, assisté par un outil d'IA, pas un audit indépendant. 45 attaques et contrôles réussis sur une copie d'essai (11 échecs avant correction), 32 contrôles depuis Internet et 17 dans le serveur. Aucun constat de gravité élevée. Chaque visiteur a maintenant sa propre limite de débit. Voir [la phase 12](docs/phases/12-controle-securite.md).
+
+**Phase 13 — Mises à jour.** Le 23 décembre 2026 : API en .NET 10, car .NET 8 n'est plus maintenu, k3s v1.35.12, 79 paquets et noyau à jour, avec un seul redémarrage. Données inchangées et tous les contrôles rejoués sans échec. Voir [la phase 13](docs/phases/13-mises-a-jour.md).
 
 **Phase 11 — Automatisation.** Le 23 décembre 2026 : sauvegardes copiées chaque jour sur le PC, alerte envoyée par le PC si le site ne répond plus, 9728 bagages enregistrés sans erreur sur une base d'essai du PC, renouvellement du certificat simulé sans coupure, VPN natif Windows validé. Voir [la phase 11](docs/phases/11-automatisation.md).
 
@@ -91,7 +93,7 @@ Arrêter les services sans supprimer les données : `./scripts/Stop-Local.ps1`.
 
 | Dossier | Contenu |
 |---|---|
-| `back/Bagage.Api` | API .NET 8, modèles, authentification, migrations |
+| `back/Bagage.Api` | API .NET 10, modèles, authentification, migrations |
 | `back/Bagage.Tests` | Tests automatiques de l'API sur une vraie base PostgreSQL |
 | `database` | Schéma SQL et droits du compte applicatif |
 | `front` | Deux applications Angular : public et agents, Dockerfiles et proxys |

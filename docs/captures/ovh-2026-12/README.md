@@ -19,7 +19,7 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 | [12](12-changement-de-vol-historique.png) | Changement de vol dans l'historique | 23/12/2026 02:03:59 | Edge, PC Windows 11 |
 | [13](13-recherche-par-nom-historique.png) | Recherche par nom et historique nominatif | 23/12/2026 02:04:02 | Edge, PC Windows 11 |
 | [14](14-origine-non-autorisee.png) | Refus de l'interface agents pour une origine non autorisée | 23/12/2026 02:04:05 | Edge, PC Windows 11 |
-| [15](15-kubernetes-noeud-pods-services.png) | Nœud, pods et services Kubernetes | 23/12/2026 02:05:02 | Terminal, PC Windows 11 |
+| [15](15-kubernetes-noeud-pods-services.png) | Nœud, pods et services Kubernetes | 23/12/2026 14:24:58 | Terminal, PC Windows 11 |
 | [16](16-vpn-coupure-retablissement.png) | Accès par VPN, coupure, rétablissement | 23/12/2026 02:05:09 | Terminal, PC Windows 11 |
 | [17](17-refus-et-ports-fermes-sans-vpn.png) | Refus et ports sans service, sans VPN | 23/12/2026 02:05:28 | Terminal, PC Windows 11 |
 | [18](18-persistance-pod-base-remplace.png) | Données conservées après remplacement du pod PostgreSQL | 23/12/2026 02:05:50 | Terminal, PC Windows 11 |
@@ -29,7 +29,7 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 | [22](22-alerte-hors-vpn.png) | Tentatives hors VPN enregistrées et alerte reçue | 23/12/2026 02:49:23 | Terminal, PC Windows 11 |
 | [23](23-charge-lecture.png) | Charge en lecture, 5, 20 et 50 utilisateurs | 23/12/2026 02:53:14 | Terminal, PC Windows 11 |
 | [24](24-reprise-perte-disque.png) | Reprise des données après perte simulée du serveur | 23/12/2026 02:49:48 | Terminal, PC Windows 11 |
-| [25](25-bilan-infrastructure.png) | Bilan de l'infrastructure avec la nouvelle surveillance | 23/12/2026 02:54:38 | Terminal, PC Windows 11 |
+| [25](25-bilan-infrastructure.png) | Bilan de l'infrastructure après les mises à jour (29 contrôles) | 23/12/2026 14:25:13 | Terminal, PC Windows 11 |
 | 26 | Reprise après le redémarrage du serveur (image gardée hors du dépôt public) | 23/12/2026 02:57:03 | Terminal, PC Windows 11 |
 | [28](28-copie-automatique.png) | Copie automatique d'une sauvegarde sur le PC | 23/12/2026 03:16:00 | Terminal, PC Windows 11 |
 | [29](29-alerte-depuis-pc.png) | Alerte envoyée par le PC, site arrêté puis rétabli | 23/12/2026 03:24:44 | Terminal, PC Windows 11 |
@@ -38,8 +38,11 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 | [32](32-tests-github.png) | Tests automatiques réussis sur GitHub | 23/12/2026 03:30:02 | Edge, PC Windows 11 |
 | [33](33-wireguard-windows-natif.png) | WireGuard natif : tunnel activé, coupé, rétabli | 23/12/2026 03:20:12 | Terminal, PC Windows 11 |
 | [34](34-attaques-copie-essai.png) | Attaques contre la copie d'essai, fin de la sortie (45 contrôles) | 23/12/2026 12:37:53 | Terminal, PC Windows 11 |
-| [35](35-controle-exterieur.png) | Contrôle du serveur depuis Internet, après correction | 23/12/2026 13:21:58 | Terminal, PC Windows 11 |
-| [36](36-controle-interieur.png) | Contrôle de l'intérieur du serveur, en lecture seule | 23/12/2026 13:22:50 | Terminal, PC Windows 11 |
+| [35](35-controle-exterieur.png) | Contrôle du serveur depuis Internet, après les mises à jour | 23/12/2026 14:24:58 | Terminal, PC Windows 11 |
+| [36](36-controle-interieur.png) | Contrôle de l'intérieur du serveur, en lecture seule | 23/12/2026 14:25:45 | Terminal, PC Windows 11 |
+| [37](37-net10-tests.png) | Tests de l'API avec .NET 10 et version installée sur le serveur | 23/12/2026 14:24:58 | Terminal, PC Windows 11 |
+| [38](38-mise-a-jour-k3s.png) | Journal de la mise à jour de k3s, nœud et pods | 23/12/2026 14:26:09 | Terminal, PC Windows 11 |
+| [39](39-systeme-apres-redemarrage.png) | Noyau, versions et pods après le redémarrage | 23/12/2026 14:25:05 | Terminal, PC Windows 11 |
 | `27-alertes-ntfy-telephone.png` | Capture du téléphone prise par l'auteur le 23/12 à 03:04, recadrée pour retirer le nom secret du sujet. | | |
 
 ## Comment elles ont été prises
@@ -52,7 +55,9 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 - **26** : les durées ont été relevées pendant le redémarrage de 02:55:36 ; les contrôles sont faits au moment de la capture.
 - **28 et 31** : dernier passage ; les échecs précédents sont expliqués dans la [phase 11](../../phases/11-automatisation.md).
 - **32** : page publique du dépôt, ouverte sans connexion à GitHub.
-- **34 à 36** : police plus petite. Les 35 et 36 ont été refaites après la correction de l'adresse des visiteurs. Pour la 34, le début de la sortie est dans la [preuve](../../preuves/phase-12-controle-securite.txt). Commandes dans la [phase 12](../../phases/12-controle-securite.md).
+- **34 à 36** : police plus petite. Les 35 et 36 ont été refaites après les mises à jour de la phase 13. Pour la 34, le début de la sortie est dans la [preuve](../../preuves/phase-12-controle-securite.txt). Commandes dans la [phase 12](../../phases/12-controle-securite.md).
+- **15, 25, 35 et 36** : refaites le 23/12 après les mises à jour ; elles montrent les nouvelles versions.
+- **37 à 39** : commandes dans la [phase 13](../../phases/13-mises-a-jour.md). La 38 affiche le journal enregistré pendant la mise à jour de 13:13 UTC, qui ne peut pas être refaite, puis l'état au moment de la capture.
 - **33** : essai fait de 03:13 à 03:15. Sa fenêtre était réduite au moment de la photo ; la capture réaffiche le journal enregistré pendant l'essai.
 
 Passagers, vols et comptes fictifs. Aucune retouche, aucun mot de passe, jeton ou clé visible. Les captures d'octobre restent dans leurs dossiers.

@@ -18,7 +18,7 @@ if(!$checksum -or (Get-FileHash $k3d).Hash -ne ($checksum -split '\s+')[0]){thro
 $clusters=& $k3d cluster list -o json | ConvertFrom-Json
 Assert-Command 'Lecture des clusters impossible.'
 if('bagage' -notin @($clusters.name)){
-    & $k3d cluster create bagage --image rancher/k3s:v1.35.5-k3s1 --servers 1 --agents 0 --api-port 127.0.0.1:16443 --port '127.0.0.1:15443:31443@server:0' --port '127.0.0.1:52820:31820/udp@server:0' --k3s-arg '--disable=traefik@server:0' --k3s-arg '--disable=servicelb@server:0' --k3s-arg '--secrets-encryption@server:0' --kubeconfig-update-default=false --kubeconfig-switch-context=false --wait --timeout 300s
+    & $k3d cluster create bagage --image rancher/k3s:v1.35.12-k3s1 --servers 1 --agents 0 --api-port 127.0.0.1:16443 --port '127.0.0.1:15443:31443@server:0' --port '127.0.0.1:52820:31820/udp@server:0' --k3s-arg '--disable=traefik@server:0' --k3s-arg '--disable=servicelb@server:0' --k3s-arg '--secrets-encryption@server:0' --kubeconfig-update-default=false --kubeconfig-switch-context=false --wait --timeout 300s
     Assert-Command 'Création du cluster impossible.'
 }
 & $k3d kubeconfig get bagage | Set-Content -Encoding utf8 "$private/kubeconfig.yaml"

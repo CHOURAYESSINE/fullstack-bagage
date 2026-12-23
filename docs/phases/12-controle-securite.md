@@ -63,7 +63,7 @@ Captures : [34](../captures/ovh-2026-12/34-attaques-copie-essai.png), [35](../ca
 | 1 | Moyenne | Neuf saisies hostiles (caractère nul, poids minuscule) provoquaient une erreur 500 | Test-Attaques | Corrigé : refus en 400 |
 | 2 | Moyenne | Un mot de passe courant comme « Password1234 » était accepté | Test-Attaques | Corrigé : mots courants et identifiant refusés |
 | 3 | Moyenne | Nginx 1.30.6 : failles connues dans les deux images web. Les critiques concernent HTTP/2, HTTP/3 et la messagerie, non activés ici ; d'autres peuvent bloquer le service | Trivy | Corrigé : Nginx 1.30.9, aucune faille connue |
-| 4 | Moyenne | .NET 8 n'est [plus maintenu depuis le 10 novembre 2026](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/) | Trivy, version | Ouvert : imposé par le cahier des charges. Passer à .NET 10 après la soutenance |
+| 4 | Moyenne | .NET 8 n'est [plus maintenu depuis le 10 novembre 2026](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/) | Trivy, version | Corrigé en [phase 13](13-mises-a-jour.md) : .NET 10 |
 | 5 | Moyenne | Le répartiteur k3d remplaçait l'adresse de chaque visiteur par la sienne : la limite de 60 suivis par minute était commune à tous, et le journal hors VPN ne montrait pas la vraie adresse | Contrôle extérieur, journaux | Corrigé, voir plus bas |
 | 6 | Faible | Correctifs Debian manquants dans l'image de l'API : 18 de gravité haute | Trivy | Corrigé : aucun correctif disponible en attente |
 | 7 | Faible | Un identifiant pouvait imiter un autre avec une lettre d'un autre alphabet | Test-Attaques | Corrigé : lettres latines seulement |
@@ -73,13 +73,13 @@ Captures : [34](../captures/ovh-2026-12/34-attaques-copie-essai.png), [35](../ca
 | 11 | Faible | Un envoi massif pouvait remplir le journal des accès refusés | Relecture | Corrigé : débit limité et taille maximale de 20 Mo |
 | 12 | Faible | Code de suivi mal saisi écrit dans le journal | Relecture | Corrigé |
 | 13 | Faible | La recette laissait ses comptes actifs | Contrôle intérieur | Corrigé ; les cinq anciens comptes sont désactivés, sans suppression |
-| 14 | Faible | k3s a des versions correctives plus récentes ; son API n'est pas ouverte sur Internet | Trivy, version | Ouvert : mise à jour après la soutenance |
+| 14 | Faible | k3s a des versions correctives plus récentes ; son API n'est pas ouverte sur Internet | Trivy, version | Corrigé en phase 13 : v1.35.12 |
 | 15 | Information | PostgreSQL : dernière image publiée. Des failles connues restent dans des outils de l'image ; base non exposée | Trivy | À suivre |
 | 16 | Information | Deux conteneurs k3d privilégiés | Contrôle intérieur | Nécessaires à k3d |
 | 17 | Information | Environ 5 000 essais SSH étrangers en 24 heures, tous refusés | Contrôle intérieur | Connexion par clé seulement |
-| 18 | Information | 79 mises à jour ordinaires en attente, dont le noyau ; aucune de sécurité | Contrôle intérieur | À faire avec un redémarrage prévu |
+| 18 | Information | 79 mises à jour ordinaires en attente, dont le noyau ; aucune de sécurité | Contrôle intérieur | Corrigé en phase 13 : aucun paquet en attente |
 
-Aucun constat de gravité élevée. L'image de l'API garde une faille classée critique dans `zlib`, que Debian ne corrigera pas dans cette version.
+Aucun constat de gravité élevée. À la fin de cette phase, l'image de l'API garde une faille classée critique dans `zlib`, que Debian ne corrigera pas dans cette version.
 
 ## Vraie adresse des visiteurs
 
@@ -122,4 +122,4 @@ Sauvegarde chiffrée, copie des fichiers et des réglages, anciennes images gard
 
 ## Prochaine étape
 
-Décider des constats ouverts : 4, 14 et 18.
+Constats 4, 14 et 18 : corrigés le même jour, voir la [phase 13](13-mises-a-jour.md). Reste à suivre : le constat 15.
