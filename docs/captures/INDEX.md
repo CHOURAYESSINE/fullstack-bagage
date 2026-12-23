@@ -109,7 +109,7 @@ Captures directes sans HTML ni retouche, avec empreintes dans le manifeste. Les 
 
 ## Phase 9 — nouveau serveur OVH, 23 décembre 2026
 
-[Captures avec date, heure et machine](ovh-2026-12/README.md). Les captures 22 à 27 concernent la phase 10, les captures 28 à 33 la phase 11, les captures 34 à 36 la phase 12, les captures 37 à 39 la phase 13.
+[Captures avec date, heure et machine](ovh-2026-12/README.md). Les captures 22 à 27 concernent la phase 10, les captures 28 à 33 la phase 11, les captures 34 à 36 la phase 12, les captures 37 à 39 la phase 13. Toutes ont été refaites après le passage à .NET 10, sauf la 21 et la 27.
 
 ## Phase 13 — .NET 10 sur le PC, 23 décembre 2026
 

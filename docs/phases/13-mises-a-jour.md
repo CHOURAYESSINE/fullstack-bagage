@@ -147,7 +147,7 @@ Le 23 décembre 2026, à partir de 14:17 UTC, les essais dont les captures datai
 | 31 | Renouvellement simulé, 104 requêtes et 0 échec pendant l'essai | 6 | 0 |
 | 34 | Attaques contre la copie d'essai | 45 | 0 |
 
-Aucun de ces essais n'a échoué au premier passage. La ligne « ECHEC » visible sur la capture 28 est l'erreur provoquée exprès avec un faux serveur.
+Aucun des essais de ce tableau n'a échoué au premier passage. La ligne « ECHEC » visible sur la capture 28 est l'erreur provoquée exprès avec un faux serveur.
 
 Charge en écriture (capture 30), sur une base jetable du PC, 15 secondes par palier :
 
@@ -159,7 +159,42 @@ Charge en écriture (capture 30), sur une base jetable du PC, 15 secondes par pa
 
 9768 bagages enregistrés, tous retrouvés, avec des codes différents et un seul événement initial chacun.
 
-La capture 26 réaffiche le journal du redémarrage de 13:20:31 UTC. Les captures 01, 03, 14 et 32 ont aussi été refaites. Les captures 02, 04 à 13, 16, 17, 22, 23 et 33 demandent une connexion avec les comptes de démonstration : elles datent encore d'avant .NET 10. La 27, prise au téléphone, n'est pas refaite.
+La capture 26 réaffiche le journal du redémarrage de 13:20:31 UTC. Les captures 01, 03, 14 et 32 ont aussi été refaites.
+
+### Essais avec connexion
+
+Les captures 02, 04 à 13, 16, 17, 22, 23 et 33 demandent une connexion avec les comptes de démonstration. L'auteur a lancé lui-même le script, le 23 décembre entre 14:31 et 15:22 UTC.
+
+| Capture | Essai | OK | Échec |
+|---|---|---:|---:|
+| 33 | WireGuard natif sur Windows : activé, coupé, rétabli | 9 | 0 |
+| 22 | Tentatives hors VPN et alerte reçue | 11 | 0 |
+| 16 | VPN actif | 11 | 0 |
+| 17 | VPN coupé : refus et ports sans service | 16 | 0 |
+| 16 | VPN rétabli, même jeton | 6 | 0 |
+
+La capture 16 montre seulement les deux premières lignes de l'essai VPN coupé ; la 17 le montre en entier.
+
+Charge en lecture par le VPN (capture 23) :
+
+| Utilisateurs simultanés | Requêtes | Échecs | Requêtes/s | Médiane | 95 % sous |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 265 | 0 | 18 | 252 ms | 518 ms |
+| 20 | 1042 | 0 | 67 | 260 ms | 467 ms |
+| 50 | 1774 | 0 | 112 | 384 ms | 1040 ms |
+
+Processeur du serveur occupé à 54 % au plus, 32 % en moyenne. Mémoire libre et cache : au moins 2940 Mo.
+
+Écrans 02 et 04 à 13 : enregistrement, tri, suivi public, correction motivée, création puis désactivation du compte `soutenance.accueil`, vol DM501 annulé et 3 bagages réaffectés au vol DM505. Données fictives.
+
+Deux incidents, dus au script et non à l'application :
+
+- **Fenêtre de capture introuvable.** Le script tournait dans un PowerShell 32 bits, qui ne trouve pas `conhost.exe`. Les 9 contrôles WireGuard étaient déjà réussis et enregistrés. Le script se relance maintenant en 64 bits ; la capture 33 réaffiche le journal de l'essai de 14:31 UTC.
+- **Création de compte échouée une fois.** Le compte `soutenance.comptoir` existait déjà, depuis les premières captures. L'essai a été repris avec un nouvel identifiant, `soutenance.accueil`.
+
+Contrôle final à 15:35 UTC : infrastructure 29 OK et 0 échec, supervision 7 OK et 0 échec. Le compte `soutenance.accueil` est désactivé et le tunnel Windows est éteint.
+
+La 21, bilan d'une étape passée, et la 27, prise au téléphone, datent encore d'avant .NET 10.
 
 ## Problèmes rencontrés
 

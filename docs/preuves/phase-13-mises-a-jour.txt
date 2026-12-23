@@ -1096,3 +1096,126 @@ OK - Création de compte écrite dans le journal, sans mot de passe
 OK - Conteneurs d'essai supprimés
 
 == Capture 32 : page publique GitHub, exécution 51350827164, commit 803d224, Success, 1 min 8 s
+
+######## Essais avec connexion, lancés par l’auteur, 23 décembre 2026 (heures UTC+1)
+
+== Capture 33 : WireGuard natif sur Windows
+2026-12-23T15:34:43.0082970+01:00
+PS> Get-Content C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\evidence\wireguard-windows.txt -Encoding UTF8
+2026-12-23T15:31:04.4440847+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\wireguard-windows.py
+1. Tunnel activé
+OK - Interface Windows du tunnel : bagage-vps
+OK - Interface agents en HTTPS, certificat du projet vérifié : 200
+OK - Même adresse sans l’autorité du projet : certificat refusé
+OK - Connexion du superviseur : 200
+OK - Lecture des bagages avec le jeton : 200
+OK - Lecture sans jeton : 401
+   En attente de la coupure du tunnel…
+2. Tunnel coupé
+OK - Même jeton, encore valable 14 min : aucune réponse
+OK - Site public toujours joignable : 200
+   En attente du rétablissement du tunnel…
+3. Tunnel rétabli
+OK - Même jeton accepté de nouveau : 200
+Bilan : 9 OK, 0 ECHEC
+
+== Capture 23 : Charge en lecture
+2026-12-23T15:36:01.6864255+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\charge.py
+Utilisateurs | Requêtes | Échecs | Requêtes/s | Médiane | 95 % sous
+           5 |      265 |      0 |         18 |  252 ms |   518 ms
+          20 |     1042 |      0 |         67 |  260 ms |   467 ms
+          50 |     1774 |      0 |        112 |  384 ms |  1040 ms
+OK - Aucune requête en échec
+Serveur : 2 cœurs ; processeur occupé, maximum 54 %, moyenne 32 % ; mémoire libre et cache, minimum 2940 Mo ; 14 relevés
+
+== Capture 22 : Alerte hors VPN
+2026-12-23T16:18:02.3782695+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\alerte.py
+1. Usages normaux
+OK - Suivi public valide : 200
+OK - Comptes, vols et bagages lus par le VPN : 200 200 200
+OK - Après un passage de la minuterie : aucune ligne, aucune alerte
+2. Tentatives depuis le PC, sans VPN
+OK - /api/vols : 404
+OK - /api/users : 404
+OK - /api/bagages : 404
+OK - /api/bagages/123456 avec un faux jeton : 404
+   2026-12-23T15:19:34.041091938Z HORS-VPN ip=(masquée) methode=GET route=vols jeton=non
+   2026-12-23T15:19:34.770330018Z HORS-VPN ip=(masquée) methode=GET route=users jeton=non
+   2026-12-23T15:19:35.408237729Z HORS-VPN ip=(masquée) methode=GET route=bagages jeton=non
+   2026-12-23T15:19:36.221485781Z HORS-VPN ip=(masquée) methode=GET route=bagages jeton=oui
+OK - Quatre tentatives dans le journal privé
+OK - Ni jeton ni identifiant dans le journal
+   Alerte reçue : Bagage : 4 tentative(s) d'accès interne hors VPN, toutes refusées. Détail dans le journal du serveur.
+OK - Une alerte reçue, avec un nombre et aucune adresse IP
+3. Nouvelle tentative moins d'une heure après
+OK - Tentative enregistrée, sans deuxième alerte
+Bilan : 11 OK, 0 ECHEC
+
+== Capture 16 : VPN actif, coupé, rétabli
+2026-12-23T16:21:45.2057097+01:00
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py vpn
+OK - Site public HTTPS avec certificat reconnu
+OK - Connexion administrateur via WireGuard Internet direct
+OK - API privee avec JWT autorise
+OK - Faux JWT refuse dans le VPN
+OK - Sans JWT refuse dans le VPN
+OK - Handshake WireGuard recent
+OK - Endpoint WireGuard direct OVH
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+PS> docker exec bagage-vps-vpn ip link delete wg0
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py off | Select-Object -First 2
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+PS> docker exec bagage-vps-vpn sh /lab/client-up.sh
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py restored
+OK - Site public HTTPS avec certificat reconnu
+OK - Meme JWT accepte apres retablissement du VPN
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+
+== Capture 17 : VPN coupé, refus et ports
+2026-12-23T16:22:08.4483344+01:00
+PS> docker exec bagage-vps-vpn ip link delete wg0
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py off
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+OK - Temoin : service detecte sur le port 443
+OK - Aucun service sur le port TCP 5432
+OK - Aucun service sur le port TCP 8080
+OK - Aucun service sur le port TCP 8443
+OK - Aucun service sur le port TCP 5005
+OK - Aucun service sur le port TCP 6443
+OK - Aucun service sur le port TCP 16443
+OK - Aucun service sur le port TCP 31443
+OK - Aucun service sur le port TCP 31820
+OK - Swagger non publie
+PS> docker exec bagage-vps-vpn sh /lab/client-up.sh
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+
+== Captures 02 et 04 à 13 : écrans de l'application
+15:35 : 04, 05, 06, 02 et 07 prises.
+ECHEC du script à la création de compte : TimeoutError, « Compte créé » jamais affiché. Cause : soutenance.comptoir existait déjà.
+15:43 : reprise avec soutenance.accueil ; 08, 09, 10, 11a, 11b, 12 et 13 prises.
+3 bagage(s) du vol DM501 réaffecté(s) au vol DM505.
+
+== Autre incident du script
+Après l'essai WireGuard (9 OK), ECHEC de Start-Process conhost.exe : fichier introuvable depuis PowerShell 32 bits. Script relancé en 64 bits, capture 33 prise à partir du journal.
+
+== Contrôle final, 16:35
+Inspect-Ovh.py : Bilan : 29 OK, 0 ECHEC
+Monitor-Ovh.sh : 7 OK, 0 ECHEC
+Compte soutenance.accueil : désactivé (lecture de la base, sans connexion)
+Tunnel WireGuard Windows : éteint
