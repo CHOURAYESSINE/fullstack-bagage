@@ -1,0 +1,30 @@
+NAME                          READY   STATUS        RESTARTS   AGE   IP            NODE                  NOMINATED NODE   READINESS GATES
+pod/agents-575899778b-n7mc8   1/1     Running       0          86s   10.42.0.163   k3d-bagage-server-0   <none>           <none>
+pod/api-655874d74d-zshcj      1/1     Running       0          55s   10.42.0.165   k3d-bagage-server-0   <none>           <none>
+pod/db-0                      1/1     Running       0          20s   10.42.0.167   k3d-bagage-server-0   <none>           <none>
+pod/migrate-899nz             0/1     Completed     0          94s   10.42.0.161   k3d-bagage-server-0   <none>           <none>
+pod/policy-probe              1/1     Terminating   0          31s   10.42.0.166   k3d-bagage-server-0   <none>           <none>
+pod/public-57bcdcf564-sdt7h   1/1     Running       0          86s   10.42.0.164   k3d-bagage-server-0   <none>           <none>
+
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)           AGE   SELECTOR
+service/agents      ClusterIP   10.43.157.93    <none>        8443/TCP          81d   app=agents
+service/api         ClusterIP   10.43.207.180   <none>        8080/TCP          81d   app=api
+service/db          ClusterIP   10.43.107.124   <none>        5432/TCP          81d   app=db
+service/public      NodePort    10.43.206.162   <none>        8443:31443/TCP    81d   app=public
+service/wireguard   NodePort    10.43.207.156   <none>        51820:31820/UDP   81d   app=agents
+
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/data-db-0   Bound    pvc-aae1a3a5-4928-471e-a87d-b61b3b418e7e   2Gi        RWO            local-path     <unset>                 81d   Filesystem
+
+NAME                                                               POD-SELECTOR    AGE
+networkpolicy.networking.k8s.io/agents-to-api                      app=agents      81d
+networkpolicy.networking.k8s.io/api-from-proxies                   app=api         81d
+networkpolicy.networking.k8s.io/api-to-db                          app=api         81d
+networkpolicy.networking.k8s.io/bootstrap-to-db                    app=bootstrap   81d
+networkpolicy.networking.k8s.io/database-from-api-and-migrations   app=db          81d
+networkpolicy.networking.k8s.io/deny-by-default                    <none>          81d
+networkpolicy.networking.k8s.io/dns                                <none>          81d
+networkpolicy.networking.k8s.io/migrate-to-db                      app=migrate     81d
+networkpolicy.networking.k8s.io/public-https                       app=public      81d
+networkpolicy.networking.k8s.io/public-to-api                      app=public      81d
+networkpolicy.networking.k8s.io/vpn-udp                            app=agents      81d

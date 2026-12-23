@@ -4,6 +4,16 @@ Projet de démonstration : application de gestion des bagages et sécurisation d
 
 Exécuter les commandes depuis la racine du projet.
 
+## Mise à jour du 23 décembre 2026
+
+**Phase 11 — Automatisation.** Le 23 décembre 2026 : sauvegardes copiées chaque jour sur le PC, alerte envoyée par le PC si le site ne répond plus, 9728 bagages enregistrés sans erreur sur une base d'essai du PC, renouvellement du certificat simulé sans coupure, VPN natif Windows validé. Voir [la phase 11](docs/phases/11-automatisation.md).
+
+**Phase 10 — Alertes, charge et reprise.** Le 23 décembre 2026 : les tentatives d'accès hors VPN sont enregistrées et signalées, 50 utilisateurs simultanés en lecture sans échec, données restaurées à l'identique après une perte simulée, service revenu seul en 63 secondes après un redémarrage. Voir [la phase 10](docs/phases/10-alertes-charge-reprise.md).
+
+**Phase 9 — Nouveau serveur OVH.** La version finale est installée le 23 décembre 2026 sur `vps-4143f12d.vps.ovh.ca` : 133 contrôles réussis et 3 échecs de réglage du serveur, corrigés ensuite (infrastructure : 26 sur 26), avec 22 captures réelles. Ce serveur remplace celui de la phase 5, qui n'est plus en ligne. Voir [la phase 9](docs/phases/09-ovh-decembre.md).
+
+**Phase 7 — Correction des limites.** Gestion complète des comptes et des vols, recherche, reçu avec QR code, limitation par client, sauvegardes chiffrées, supervision et tests automatiques. Résultats : [guide de la phase 7](docs/phases/07-corrections-finales.md). La [phase 8](docs/phases/08-validation-finale.md) ajoute la réaffectation des bagages d'un vol annulé, les tests Angular et les validations Docker, VPN et Kubernetes de cette version. Le VPS OVH décrit ci-dessous n'est plus en ligne.
+
 ## État au 2 octobre 2026
 
 **Phase 5 — Hébergement OVH validé pour la soutenance.** WireGuard Internet direct, recette métier, ports sensibles, restauration et reprise après redémarrage vérifiés. **174 contrôles OVH réussis**, en plus des 281 du laboratoire, et **38 captures réelles** au total. Voir [le guide OVH et les accès privés](docs/phases/05-ovh-soutenance.md) et [l’avancement](docs/AVANCEMENT.md). L'abonnement doit rester actif ; aucune résiliation ou modification du renouvellement n'a été effectuée.
@@ -80,6 +90,7 @@ Arrêter les services sans supprimer les données : `./scripts/Stop-Local.ps1`.
 | Dossier | Contenu |
 |---|---|
 | `back/Bagage.Api` | API .NET 8, modèles, authentification, migrations |
+| `back/Bagage.Tests` | Tests automatiques de l'API sur une vraie base PostgreSQL |
 | `database` | Schéma SQL et droits du compte applicatif |
 | `front` | Deux applications Angular : public et agents, Dockerfiles et proxys |
 | `scripts` | Initialisation, démarrage et tests reproductibles |

@@ -106,3 +106,7 @@ Captures directes VMware, sans HTML ni retouche. Les adresses publiques ne sont 
 - phase-04f/02-controles-internet.png : console VMware, 11 contrôles réellement exécutés, pair inconnu refusé, endpoint public vérifié et scan des routes publiques du projet.
 
 Captures directes sans HTML ni retouche, avec empreintes dans le manifeste. Les autres ports de l’infrastructure partagée des fournisseurs ne sont pas scannés. [Guide et portée exacte](../phases/04f-internet-relais.md).
+
+## Phase 9 — nouveau serveur OVH, 23 décembre 2026
+
+[Captures avec date, heure et machine](ovh-2026-12/README.md). Les captures 22 à 27 concernent la phase 10, les captures 28 à 33 la phase 11.

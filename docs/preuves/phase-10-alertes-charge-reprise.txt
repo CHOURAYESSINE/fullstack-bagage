@@ -1,0 +1,138 @@
+Phase 10 - vps-4143f12d.vps.ovh.ca - 23 décembre 2026
+Sujet ntfy, adresses IP, secrets et nom de l'autre site retirés. Dates en tête de bloc : UTC+1.
+
+== Alerte hors VPN, premier passage
+2026-12-23, 01:43 à 01:48 UTC. Premier passage : 8 OK, 3 ECHEC.
+- Lecture par le VPN : erreur du test, qui lisait les bagages avec l'administrateur (403 attendu). Test corrigé.
+- Alerte non reçue, donc deux contrôles en échec : ntfy répondait 429, quota quotidien atteint.
+  Quota relevé sur ntfy.sh/v1/account : IPv6 0 message restant sur 250, IPv4 250 sur 250.
+  Le serveur n'avait rien envoyé : le quota IPv6 est partagé avec d'autres clients de l'hébergeur.
+  Correction : envoi en IPv4 dans Surveiller-Acces.py et Monitor-Ovh.sh.
+- Les 5 tentatives gardées en attente ont été envoyées au passage suivant, 01:48:38 UTC.
+Avant le second passage, le délai d'une heure entre deux alertes a été remis à zéro à la main.
+
+== Alerte hors VPN, second passage
+2026-12-23T02:49:23.9563323+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\alerte.py
+1. Usages normaux
+OK - Suivi public valide : 200
+OK - Comptes, vols et bagages lus par le VPN : 200 200 200
+OK - Après un passage de la minuterie : aucune ligne, aucune alerte
+2. Tentatives depuis le PC, sans VPN
+OK - /api/vols : 404
+OK - /api/users : 404
+OK - /api/bagages : 404
+OK - /api/bagages/123456 avec un faux jeton : 404
+   2026-12-23T01:50:51.906831727Z HORS-VPN ip=(masquée) methode=GET route=vols jeton=non
+   2026-12-23T01:50:52.615504979Z HORS-VPN ip=(masquée) methode=GET route=users jeton=non
+   2026-12-23T01:50:53.642008622Z HORS-VPN ip=(masquée) methode=GET route=bagages jeton=non
+   2026-12-23T01:50:54.306645155Z HORS-VPN ip=(masquée) methode=GET route=bagages jeton=oui
+OK - Quatre tentatives dans le journal privé
+OK - Ni jeton ni identifiant dans le journal
+   Alerte reçue : Bagage : 4 tentative(s) d'accès interne hors VPN, toutes refusées. Détail dans le journal du serveur.
+OK - Une alerte reçue, avec un nombre et aucune adresse IP
+3. Nouvelle tentative moins d'une heure après
+OK - Tentative enregistrée, sans deuxième alerte
+Bilan : 11 OK, 0 ECHEC
+
+== Alerte de panne et rétablissement
+2026-12-23, 01:54:06 à 01:54:19 UTC, sur le serveur (work/vps-2026-12/panne.sh)
+--- api à 0 réplique, puis bagage-supervision.service
+OK - Site public accessible en HTTPS
+ECHEC - Suivi public relié à la base
+ECHEC - API et interfaces prêtes dans Kubernetes
+OK - PostgreSQL prêt
+OK - Sauvegarde chiffrée de moins de 26 heures
+OK - Certificat TLS valable plus de 14 jours
+OK - Disque utilisé à moins de 85 %
+Changement d'état signalé.
+--- api à 1 réplique, puis bagage-supervision.service
+Les sept contrôles : OK
+Changement d'état signalé.
+--- Messages relus dans ntfy (heure UTC)
+01:54:09 Bagage : 2 contrôle(s) en échec / - Suivi public relié à la base / - API et interfaces prêtes dans Kubernetes
+01:54:19 Bagage : tout est rétabli.
+
+== Charge en lecture
+2026-12-23T02:53:14.8705501+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\charge.py
+Utilisateurs | Requêtes | Échecs | Requêtes/s | Médiane | 95 % sous
+           5 |      321 |      0 |         21 |  220 ms |   305 ms
+          20 |     1274 |      0 |         84 |  224 ms |   277 ms
+          50 |     2465 |      0 |        161 |  282 ms |   439 ms
+OK - Aucune requête en échec
+Serveur : 2 cœurs ; processeur occupé, maximum 66 %, moyenne 37 % ; mémoire libre et cache, minimum 2628 Mo ; 15 relevés
+
+== Perte simulée du serveur
+2026-12-23T02:49:48.8633965+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\reprise.py
+OK - Image de l'API du PC identique à celle du serveur
+OK - Sauvegarde chiffrée créée : bagage-20261223T014954Z.dump.cms
+OK - Copiée sur le PC, empreinte vérifiée, déchiffrée avec la clé privée du PC (19303 octets)
+OK - Base neuve démarrée
+OK - Aucune table avant la restauration
+OK - roles : 4 ligne(s), empreinte identique
+OK - users : 12 ligne(s), empreinte identique
+OK - vols : 7 ligne(s), empreinte identique
+OK - bagages : 12 ligne(s), empreinte identique
+OK - historique_statuts : 38 ligne(s), empreinte identique
+OK - API neuve reliée à la base restaurée
+OK - Suivi d'un bagage enregistré avant la perte
+OK - Connexion avec un compte créé avant la perte
+Durée de la reprise des données et de l’API : 10 s
+OK - Copie déchiffrée et fichiers temporaires supprimés
+
+== Infrastructure avant redémarrage
+2026-12-23T02:54:38.5067183+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo python3 /opt/fullstack-bagage/scripts/Inspect-Ovh.py
+OK - api : pod pret
+OK - api : conteneurs applicatifs non-root
+OK - api : systeme de fichiers applicatif en lecture seule
+OK - api : aucun jeton de service account monte
+OK - public : pod pret
+OK - public : conteneurs applicatifs non-root
+OK - public : systeme de fichiers applicatif en lecture seule
+OK - public : aucun jeton de service account monte
+OK - agents : pod pret
+OK - agents : conteneurs applicatifs non-root
+OK - agents : systeme de fichiers applicatif en lecture seule
+OK - agents : aucun jeton de service account monte
+OK - db : pod pret
+OK - db : conteneurs applicatifs non-root
+OK - db : systeme de fichiers applicatif en lecture seule
+OK - db : aucun jeton de service account monte
+OK - api : service ClusterIP prive
+OK - db : service ClusterIP prive
+OK - agents : service ClusterIP prive
+OK - Policy refuse par defaut ingress et egress presente
+OK - SSH par cle uniquement et root interdit
+OK - bagage-backup.timer actif
+OK - bagage-supervision.timer actif
+OK - bagage-acces.timer actif
+OK - certbot.timer actif
+OK - Sauvegarde chiffree presente
+OK - Pare-feu UFW actif
+OK - Droits DB : historique ajout seul, sans CREATE
+Bilan : 28 OK, 0 ECHEC
+
+== Redémarrage unique du serveur
+2026-12-23T02:57:03.3686385+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\redemarrage.py
+Redémarrage lancé le 2026-12-23T01:55:36Z, durées relevées à ce moment :
+   SSH (nouveau démarrage) : de retour après 32 s
+   site HTTPS : de retour après 61 s
+   interface interne par le VPN : de retour après 61 s
+   suivi public (API et base) : de retour après 63 s
+OK - Nouvel identifiant de démarrage
+   noyau 7.0.0-48-generic, up 1 minute
+OK - Cinq tables, empreintes identiques à celles d’avant
+OK - Pods prêts : agents, api, db, public
+OK - Quatre minuteries actives
+OK - Pare-feu et Docker actifs
+OK - (autre site) : 7 conteneurs présents et toujours arrêtés
+OK - Volumes Docker tous présents
+Bilan serveur : 7 OK, 0 ECHEC
+VPN, essai vpn : 11 OK, 0 ECHEC
+VPN, essai off : 16 OK, 0 ECHEC
+VPN, essai restored : 6 OK, 0 ECHEC
+Infrastructure : Bilan : 28 OK, 0 ECHEC

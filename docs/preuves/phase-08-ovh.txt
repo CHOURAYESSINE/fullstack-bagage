@@ -1,0 +1,347 @@
+Validation sur le serveur OVH vps-4143f12d.vps.ovh.ca, 23 décembre 2026. Données fictives.
+Serveur : Ubuntu 26.04 LTS, 2 processeurs, 3,7 Gio de mémoire.
+Clients : recette métier et essais VPN / sans VPN en IPv4 depuis un conteneur Docker du PC Windows 11 ; essai IPv6 directement depuis ce PC ; infrastructure, persistance, restauration et supervision exécutées sur le serveur par SSH.
+
+Bilan par groupe (OK / ECHEC)
+Recette métier 49/0 ; accès VPN, sans VPN, rétabli 33/0 ; ports en IPv6 9/0 ; sauvegarde et restauration 10/0 ; persistance 2/0 ; supervision 7/0 ; infrastructure 23/3. Total 133/3.
+Les essais répétés plus bas ne sont comptés qu'une fois.
+
+== Recette métier par le VPN
+OK - Connexion administrateur initial
+OK - Creation compte fictif Superviseur
+OK - Connexion Superviseur
+OK - Creation compte fictif AgentEnregistrement
+OK - Connexion AgentEnregistrement
+OK - Creation compte fictif AgentTri
+OK - Connexion AgentTri
+OK - Creation compte fictif Administrateur
+OK - Connexion Administrateur
+OK - Superviseur cree vol
+OK - Agent tri ne cree pas de vol
+OK - Administrateur sans droits metier
+OK - Superviseur sans gestion des comptes
+OK - Agent enregistrement sans liste globale
+OK - Sans JWT : API privee refusee
+OK - JWT signature falsifiee refuse
+OK - Enregistrement bagage par role autorise
+OK - Agent enregistrement sans mise a jour statut
+OK - Saut etape agent tri refuse
+OK - Cycle normal vers trie
+OK - Cycle normal vers charge
+OK - Cycle normal vers en_vol
+OK - Cycle normal vers livre
+OK - Repetition meme statut refusee
+OK - Historique complet : cinq evenements
+OK - Tracabilite : agent et date sur chaque evenement
+OK - Suivi public livre et cinq evenements
+OK - Suivi public sans identite, motif ou agent
+OK - Enregistrement bagage par role autorise
+OK - Declaration perdu depuis enregistre
+OK - Recuperation sans motif superviseur refusee
+OK - Recuperation motivee par superviseur
+OK - Anomalie conservee avec motif dans historique prive
+OK - Filtrage par vol et statut
+OK - Poids invalide refuse
+OK - Public refuse users avec JWT valide
+OK - Public refuse vols avec JWT valide
+OK - Public refuse bagages avec JWT valide
+OK - Public refuse auth/login avec JWT valide
+OK - Ecriture suivi public interdite
+OK - Tracking malforme retourne 404
+Attente du renouvellement de la fenetre de limitation avant le test de verrouillage.
+OK - Compte fictif de verrouillage cree
+OK - Echec connexion 1
+OK - Echec connexion 2
+OK - Echec connexion 3
+OK - Echec connexion 4
+OK - Echec connexion 5
+OK - Verrouillage refuse mot de passe correct
+OK - Limitation debit connexion
+
+== Infrastructure (Inspect-Ovh.py, tous les contrôles exécutés)
+OK - api : pod pret
+OK - api : conteneurs applicatifs non-root
+OK - api : systeme de fichiers applicatif en lecture seule
+OK - api : aucun jeton de service account monte
+OK - public : pod pret
+OK - public : conteneurs applicatifs non-root
+OK - public : systeme de fichiers applicatif en lecture seule
+OK - public : aucun jeton de service account monte
+OK - agents : pod pret
+OK - agents : conteneurs applicatifs non-root
+OK - agents : systeme de fichiers applicatif en lecture seule
+OK - agents : aucun jeton de service account monte
+OK - db : pod pret
+OK - db : conteneurs applicatifs non-root
+OK - db : systeme de fichiers applicatif en lecture seule
+OK - db : aucun jeton de service account monte
+OK - api : service ClusterIP prive
+OK - db : service ClusterIP prive
+OK - agents : service ClusterIP prive
+OK - Policy refuse par defaut ingress et egress presente
+ECHEC - SSH par cle uniquement et root interdit
+  erreur : CalledProcessError
+ECHEC - bagage-backup.timer actif
+OK - certbot.timer actif
+OK - Sauvegarde chiffree presente
+ECHEC - Pare-feu UFW actif
+OK - Droits DB : historique ajout seul, sans CREATE
+Bilan : 23 OK, 3 ECHEC
+code de sortie 1
+permitrootlogin prohibit-password
+passwordauthentication yes
+kbdinteractiveauthentication no
+
+== Trafic vu par le serveur pendant l'essai des ports sans VPN (tcpdump)
+443 : connexions acceptées. 5432, 5005, 6443, 8080, 8443, 16443, 31443, 31820 : toutes les demandes reçues refusées (RST).
+
+== Kubernetes
+2026-12-23T02:05:02.7459473+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/etat.sh
+Ubuntu 26.04 LTS | 2 processeurs | 3.7Gi de memoire, 2.3Gi disponibles | disque libre 26G
+
+NAME                  STATUS   ROLES           AGE   VERSION
+k3d-bagage-server-0   Ready    control-plane   24m   v1.35.5+k3s1
+
+NAME                      READY   STATUS      RESTARTS   AGE
+agents-6dc6df9b69-d8xwn   1/1     Running     0          11m
+api-6bd79cf74f-89f69      1/1     Running     0          11m
+bootstrap-t5j9x           0/1     Completed   0          22m
+db-0                      1/1     Running     0          23m
+migrate-wt8vk             0/1     Completed   0          11m
+public-68cf567756-6pbwb   1/1     Running     0          11m
+
+NAME        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)           AGE
+agents      ClusterIP   10.43.161.183   <none>        8443/TCP          22m
+api         ClusterIP   10.43.132.90    <none>        8080/TCP          22m
+db          ClusterIP   10.43.123.176   <none>        5432/TCP          23m
+public      NodePort    10.43.43.92     <none>        8443:31443/TCP    22m
+wireguard   NodePort    10.43.177.11    <none>        51820:31820/UDP   22m
+
+== VPN, coupure, rétablissement
+2026-12-23T02:05:09.6957622+01:00
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py vpn
+OK - Site public HTTPS avec certificat reconnu
+OK - Connexion administrateur via WireGuard Internet direct
+OK - API privee avec JWT autorise
+OK - Faux JWT refuse dans le VPN
+OK - Sans JWT refuse dans le VPN
+OK - Handshake WireGuard recent
+OK - Endpoint WireGuard direct OVH
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+PS> docker exec bagage-vps-vpn ip link delete wg0
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py off | Select-Object -First 2
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+PS> docker exec bagage-vps-vpn sh /lab/client-up.sh
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py restored
+OK - Site public HTTPS avec certificat reconnu
+OK - Meme JWT accepte apres retablissement du VPN
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+
+== Sans VPN
+2026-12-23T02:05:28.7164190+01:00
+PS> docker exec bagage-vps-vpn ip link delete wg0
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py off
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+OK - Temoin : service detecte sur le port 443
+OK - Aucun service sur le port TCP 5432
+OK - Aucun service sur le port TCP 8080
+OK - Aucun service sur le port TCP 8443
+OK - Aucun service sur le port TCP 5005
+OK - Aucun service sur le port TCP 6443
+OK - Aucun service sur le port TCP 16443
+OK - Aucun service sur le port TCP 31443
+OK - Aucun service sur le port TCP 31820
+OK - Swagger non publie
+PS> docker exec bagage-vps-vpn sh /lab/client-up.sh
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+
+== Persistance
+2026-12-23T02:05:50.4709888+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/persistance.sh
+Avant : pod 2f8ae4f4-2dc7-4619-8f5c-5b93e81ff53d
+        comptes=12 vols=7 bagages=12 historique=38 empreinte=1c3de228bacaeede16401cb9f29f2b6c
+pod "db-0" deleted from bagage namespace
+partitioned roll out complete: 1 new pods have been updated...
+pod/db-0 condition met
+Apres : pod aaee46ee-f283-4167-8bd0-fd0ba91ed784
+        comptes=12 vols=7 bagages=12 historique=38 empreinte=1c3de228bacaeede16401cb9f29f2b6c
+OK - Le pod PostgreSQL a ete remplace
+OK - Donnees identiques apres remplacement
+
+== Sauvegarde et restauration
+2026-12-23T02:06:12.8039922+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/restauration.sh
+OK - Sauvegarde PostgreSQL au format custom produite
+OK - Restauration dans une base temporaire independante
+OK - Table roles : nombre et empreinte des donnees identiques
+OK - Table users : nombre et empreinte des donnees identiques
+OK - Table vols : nombre et empreinte des donnees identiques
+OK - Table bagages : nombre et empreinte des donnees identiques
+OK - Table historique_statuts : nombre et empreinte des donnees identiques
+OK - Droits applicatifs de historique restaures : lecture/ajout, sans modification/suppression
+OK - Aucun historique orphelin apres restauration
+OK - Base temporaire supprimee ; base active conservee
+
+== Sauvegarde chiffrée et supervision
+2026-12-23T02:06:19.2970358+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/supervision.sh
+Sauvegarde PostgreSQL chiffrée créée et empreinte enregistrée.
+OK - Site public accessible en HTTPS
+OK - Suivi public relié à la base
+OK - API et interfaces prêtes dans Kubernetes
+OK - PostgreSQL prêt
+OK - Sauvegarde chiffrée de moins de 26 heures
+OK - Certificat TLS valable plus de 14 jours
+OK - Disque utilisé à moins de 85 %
+
+== Ports sans VPN, nouvel essai IPv4 (conteneur Docker, interface wg0 absente)
+Device "wg0" does not exist.
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+OK - Temoin : service detecte sur le port 443
+OK - Aucun service sur le port TCP 5432
+OK - Aucun service sur le port TCP 8080
+OK - Aucun service sur le port TCP 8443
+OK - Aucun service sur le port TCP 5005
+OK - Aucun service sur le port TCP 6443
+OK - Aucun service sur le port TCP 16443
+OK - Aucun service sur le port TCP 31443
+OK - Aucun service sur le port TCP 31820
+OK - Swagger non publie
+
+== Ports sans VPN en IPv6 (PC Windows, 2402:1f00:8000:800::51bd)
+OK - Temoin IPv6 : service detecte sur le port 443
+OK - IPv6 : aucun service sur le port TCP 5432
+OK - IPv6 : aucun service sur le port TCP 8080
+OK - IPv6 : aucun service sur le port TCP 8443
+OK - IPv6 : aucun service sur le port TCP 5005
+OK - IPv6 : aucun service sur le port TCP 6443
+OK - IPv6 : aucun service sur le port TCP 16443
+OK - IPv6 : aucun service sur le port TCP 31443
+OK - IPv6 : aucun service sur le port TCP 31820
+Vu par le serveur (tcpdump) : 443 accepté ; toutes les demandes reçues sur les huit autres ports refusées (RST).
+
+######## Correction des trois échecs, 23 décembre 2026, 02:20 à 02:22 (UTC+1) ########
+Les résultats ci-dessus, avec les trois échecs, sont ceux d'avant la correction.
+Refaits après correction : infrastructure 26/0 ; accès VPN, sans VPN, rétabli 33/0 ; ports en IPv6 9/0 ; supervision 7/0.
+Non refaits après correction : recette métier, persistance, restauration.
+
+== Réglages après correction (relevés sur le serveur)
+passwordauthentication no
+kbdinteractiveauthentication no
+permitrootlogin no
+Nouvelle connexion par clé : acceptée. Sans clé : Permission denied (publickey). Root avec la clé : Permission denied (publickey).
+ufw : Status: active ; Default: deny (incoming), allow (outgoing), deny (routed)
+ufw, IPv4 et IPv6 : 22/tcp, 80/tcp, 443/tcp, 52820/udp ALLOW IN
+Site public en IPv4 et en IPv6, certificat vérifié : 200
+bagage-backup.service : Result=success, 2026-12-23 01:21:45 UTC ; fichier bagage-20261223T012143Z.dump.cms, empreinte OK, déchiffré sur le PC (en-tête PGDMP)
+bagage-supervision.service : Result=success, 2026-12-23 01:21:46 UTC, 7 OK
+bagage-backup.timer et bagage-supervision.timer : enabled, active
+
+== Infrastructure après correction
+2026-12-23T02:22:08.1250914+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo python3 /opt/fullstack-bagage/scripts/Inspect-Ovh.py
+OK - api : pod pret
+OK - api : conteneurs applicatifs non-root
+OK - api : systeme de fichiers applicatif en lecture seule
+OK - api : aucun jeton de service account monte
+OK - public : pod pret
+OK - public : conteneurs applicatifs non-root
+OK - public : systeme de fichiers applicatif en lecture seule
+OK - public : aucun jeton de service account monte
+OK - agents : pod pret
+OK - agents : conteneurs applicatifs non-root
+OK - agents : systeme de fichiers applicatif en lecture seule
+OK - agents : aucun jeton de service account monte
+OK - db : pod pret
+OK - db : conteneurs applicatifs non-root
+OK - db : systeme de fichiers applicatif en lecture seule
+OK - db : aucun jeton de service account monte
+OK - api : service ClusterIP prive
+OK - db : service ClusterIP prive
+OK - agents : service ClusterIP prive
+OK - Policy refuse par defaut ingress et egress presente
+OK - SSH par cle uniquement et root interdit
+OK - bagage-backup.timer actif
+OK - certbot.timer actif
+OK - Sauvegarde chiffree presente
+OK - Pare-feu UFW actif
+OK - Droits DB : historique ajout seul, sans CREATE
+Bilan : 26 OK, 0 ECHEC
+
+== VPN, sans VPN, rétabli après correction
+2026-12-23T02:22:06+01:00
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py vpn
+OK - Site public HTTPS avec certificat reconnu
+OK - Connexion administrateur via WireGuard Internet direct
+OK - API privee avec JWT autorise
+OK - Faux JWT refuse dans le VPN
+OK - Sans JWT refuse dans le VPN
+OK - Handshake WireGuard recent
+OK - Endpoint WireGuard direct OVH
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+code 0
+PS> docker exec bagage-vps-vpn ip link delete wg0
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py off
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+OK - Temoin : service detecte sur le port 443
+OK - Aucun service sur le port TCP 5432
+OK - Aucun service sur le port TCP 8080
+OK - Aucun service sur le port TCP 8443
+OK - Aucun service sur le port TCP 5005
+OK - Aucun service sur le port TCP 6443
+OK - Aucun service sur le port TCP 16443
+OK - Aucun service sur le port TCP 31443
+OK - Aucun service sur le port TCP 31820
+OK - Swagger non publie
+code 0
+PS> docker exec bagage-vps-vpn sh /lab/client-up.sh
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+PS> docker exec bagage-vps-vpn python3 /scripts/Test-Ovh-Internet.py restored
+OK - Site public HTTPS avec certificat reconnu
+OK - Meme JWT accepte apres retablissement du VPN
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+code 0
+
+== Ports sans VPN en IPv6 après correction (PC Windows)
+2026-12-23T02:22:06+01:00
+PS> python scripts/Test-Ovh-Ports-Ipv6.py 2402:1f00:8000:800::51bd
+OK - Temoin IPv6 : service detecte sur le port 443
+OK - IPv6 : aucun service sur le port TCP 5432
+OK - IPv6 : aucun service sur le port TCP 8080
+OK - IPv6 : aucun service sur le port TCP 8443
+OK - IPv6 : aucun service sur le port TCP 5005
+OK - IPv6 : aucun service sur le port TCP 6443
+OK - IPv6 : aucun service sur le port TCP 16443
+OK - IPv6 : aucun service sur le port TCP 31443
+OK - IPv6 : aucun service sur le port TCP 31820
+code 0

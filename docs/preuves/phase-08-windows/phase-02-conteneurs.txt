@@ -1,0 +1,5 @@
+NAME                        IMAGE                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+fullstack-bagage-agents-1   fullstack-bagage-agents   "/docker-entrypoint.ÔÇª"   agents    17 seconds ago   Up 14 seconds (healthy)   127.0.0.1:14201->8080/tcp
+fullstack-bagage-api-1      fullstack-bagage-api      "dotnet Bagage.Api.dÔÇª"   api       47 seconds ago   Up 45 seconds (healthy)   127.0.0.1:18080->8080/tcp
+fullstack-bagage-db-1       postgres:16               "docker-entrypoint.sÔÇª"   db        2 months ago     Up 16 minutes (healthy)   5432/tcp
+fullstack-bagage-public-1   fullstack-bagage-public   "/docker-entrypoint.ÔÇª"   public    17 seconds ago   Up 15 seconds (healthy)   127.0.0.1:14200->8080/tcp

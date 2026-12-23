@@ -27,7 +27,7 @@ Client VPN ── WireGuard UDP ── Nginx agents ── réseau private_api �
 | HTTPS agents | https://10.77.0.1:8443 ; écoute uniquement sur l’adresse WireGuard |
 | HTTPS public sur Windows | https://localhost:14443 |
 | HTTP public sur Windows | http://127.0.0.1:14080 ; redirection 308 vers HTTPS |
-| Entrée WireGuard sur Windows | 127.0.0.1:51820/UDP ; démonstration locale uniquement |
+| Entrée WireGuard sur Windows | 127.0.0.1:21820/UDP ; démonstration locale uniquement |
 | API, agents et PostgreSQL | Aucun port publié sur Windows |
 
 Le proxy agents partage l’espace réseau du serveur VPN. Le firewall de cet espace applique INPUT DROP et FORWARD DROP ; il accepte le trafic établi, loopback, WireGuard UDP et HTTPS provenant de wg0. Le routage IP est désactivé : le proxy relaie les requêtes vers l’API. Le client extérieur possède volontairement une route vers l’adresse privée, afin que le refus ne repose pas seulement sur une route absente.

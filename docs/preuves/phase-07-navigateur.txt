@@ -1,0 +1,35 @@
+Parcours dans le navigateur phase 7
+Environnement : conteneur Linux Ubuntu 24.04 (hors poste Windows), .NET SDK 8.0.134, PostgreSQL 16.16, Nginx 1.24, Chromium. Données fictives. 22 décembre 2026.
+
+OK - Compte créé Superviseur
+OK - Compte créé AgentTri
+OK - Compte créé AgentEnregistrement
+OK - Recherche de compte
+OK - Compte désactivé
+OK - Compte réactivé
+OK - Rôle changé
+OK - Mot de passe réinitialisé
+OK - Vol créé TU101
+OK - Vol créé TU720
+OK - Vol créé TU944
+OK - Formulaire prérempli
+OK - Vol modifié
+OK - Vol annulé
+OK - Vol annulé absent du choix
+OK - Bagage enregistré
+OK - Bagage enregistré
+OK - Reçu sans nom
+OK - QR code lisible et exact
+OK - Impression : reçu seul
+OK - Historique avec identifiant
+OK - Recherche par code
+OK - Tri sans nom
+OK - Statut mis à jour
+OK - Superviseur voit le nom
+OK - Historique nominatif
+OK - Mot de passe personnel changé
+OK - Lien du QR code ouvre le suivi
+OK - Code retiré de la barre d’adresse
+OK - Mobile sans débordement
+OK - Aucune erreur JavaScript ou CSP
+31 contrôles, 0 échec(s)

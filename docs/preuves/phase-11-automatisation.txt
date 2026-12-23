@@ -1,0 +1,117 @@
+Phase 11 - Automatisation et derniers essais - 23 décembre 2026
+Sujet ntfy, adresses IP et secrets absents. Dates en tête de bloc : UTC+1.
+
+== Copie automatique, premier passage
+Premier passage, 23/12/2026 03:14 (UTC+1) : 3 OK, 3 ECHEC.
+La sauvegarde quotidienne réelle du serveur est partie à 02:15:00 UTC, entre les deux passages de la tâche :
+le second passage a donc copié une vraie nouvelle sauvegarde au lieu de ne rien faire. Les contrôles suivants
+comparaient avec l'ancien état. Le script n'est pas en cause ; l'essai est relancé en entier sans changement.
+
+== Copie automatique, second passage
+2026-12-23T03:16:00.4075645+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\copie-auto.py
+   2026-12-23 03:16:15 OK - Copiée, empreinte vérifiée : bagage-20261223T021603Z.dump.cms (19888 octets)
+OK - Tâche planifiée lancée : code 0, nouvelle sauvegarde copiée
+   2026-12-23 03:16:23 OK - Déjà copiée, empreinte vérifiée : bagage-20261223T021603Z.dump.cms
+OK - Second passage : code 0, aucun doublon (4 copies)
+   2026-12-23 03:16:25 ECHEC - serveur injoignable ou commande refusée (code 255)
+OK - Serveur faux : code 1, copies intactes
+OK - Rotation : 14 copies gardées, fichier étranger conservé
+OK - Copie déchiffrée à la main et lisible : 7 tables
+OK - Version déchiffrée supprimée
+Bilan : 6 OK, 0 ECHEC
+
+== Alerte envoyée par le PC
+Premier essai, 03:12:09 à 03:13:11 : 9 OK, 0 ECHEC, 40 s d'arrêt. Refait pour la capture :
+2026-12-23T03:24:44.1028286+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\arret-public.py
+OK - Site joignable avant l’essai
+OK - Site public arrêté sur le serveur
+OK - Premier échec : aucune alerte
+   Reçu : Bagage, vu du PC : le site ne répond plus (deux échecs de suite).
+OK - Deuxième échec : une alerte reçue
+OK - Troisième échec : pas de deuxième alerte
+OK - Site de nouveau joignable, après 37 s d’arrêt
+   Reçu : Bagage, vu du PC : le site répond de nouveau.
+OK - Rétablissement reçu
+OK - Site joignable : aucun autre message
+OK - Internet absent simulé, trois passages : aucune conclusion, aucun message
+Bilan : 9 OK, 0 ECHEC
+
+== Charge en écriture, sur le PC (12 processeurs logiques), base jetable
+2026-12-23T03:16:36.8275510+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\scripts\Test-Charge-Ecritures.py
+OK - Base neuve et isolée, un vol et un bagage fictifs
+Utilisateurs | Requêtes | Échecs | Requêtes/s | Médiane | 95 % sous
+           5 |    10147 |      0 |        676 |    7 ms |    12 ms
+          20 |    18376 |      0 |       1224 |   15 ms |    29 ms
+          50 |    20104 |      0 |       1338 |   34 ms |    67 ms
+Bagages enregistrés (réponses 201) : 9728
+OK - Aucune requête en échec
+OK - Aucune erreur pendant la charge
+OK - Bagages ajoutés en base : 9728, réponses 201 : 9728
+OK - Codes de suivi tous différents : 9729 pour 9729 bagages
+OK - Bagages sans exactement un événement initial : 0
+OK - Conteneurs d'essai supprimés
+
+== Renouvellement simulé du certificat, premier passage (03:17 à 03:18)
+5 OK, 1 ECHEC : simulation réussie, crochet exécuté, certificat inchangé, mais
+ECHEC - Site en ligne pendant l'essai : 26 requêtes, 11 échec(s)
+Cause : déploiement public en stratégie Recreate, l'ancien pod s'arrête avant le démarrage du nouveau.
+Correction : RollingUpdate, maxSurge 1, maxUnavailable 0.
+
+== Renouvellement simulé, deuxième passage
+2026-12-23T03:20:14.2611963+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\certificat.py
+OK - Avant : même certificat servi, sur disque et dans Kubernetes
+   Simulating renewal of an existing certificate for vps-4143f12d.vps.ovh.ca
+   Hook 'deploy-hook' ran with output:
+   deployment "public" successfully rolled out
+   Congratulations, all simulated renewals succeeded:
+   /etc/letsencrypt/live/vps-4143f12d.vps.ovh.ca/fullchain.pem (success)
+OK - Simulation certbot : code 0
+OK - Crochet exécuté : Nginx public redémarré par un nouveau pod
+OK - Après : certificat servi, sur disque et dans Kubernetes inchangé
+ECHEC - Site en ligne pendant l’essai : 23 requêtes, 1 échec(s)
+OK - Minuterie certbot active
+Fin de validité du vrai certificat : Mar 22 23:41:11 2027 GMT
+Bilan : 5 OK, 1 ECHEC
+Cause : l'ancien Nginx s'arrête avant que le trafic passe entièrement au nouveau.
+Correction : attente de 5 secondes avant son arrêt (preStop).
+Laboratoire local avec cette version, deux redémarrages : 718 requêtes et 1 échec, puis 699 requêtes et 0 échec.
+
+== Renouvellement simulé, troisième passage
+2026-12-23T03:23:19.7195679+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\certificat.py
+OK - Avant : même certificat servi, sur disque et dans Kubernetes
+   Simulating renewal of an existing certificate for vps-4143f12d.vps.ovh.ca
+   Hook 'deploy-hook' ran with output:
+   deployment "public" successfully rolled out
+   Congratulations, all simulated renewals succeeded:
+   /etc/letsencrypt/live/vps-4143f12d.vps.ovh.ca/fullchain.pem (success)
+OK - Simulation certbot : code 0
+OK - Crochet exécuté : Nginx public redémarré par un nouveau pod
+OK - Après : certificat servi, sur disque et dans Kubernetes inchangé
+OK - Site en ligne pendant l’essai : 126 requêtes, 0 échec(s)
+OK - Minuterie certbot active
+Fin de validité du vrai certificat : Mar 22 23:41:11 2027 GMT
+Bilan : 6 OK, 0 ECHEC
+
+== WireGuard natif sous Windows
+2026-12-23T03:13:40.7446805+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\wireguard-windows.py
+1. Tunnel activé
+OK - Interface Windows du tunnel : bagage-vps
+OK - Interface agents en HTTPS, certificat du projet vérifié : 200
+OK - Même adresse sans l’autorité du projet : certificat refusé
+OK - Connexion du superviseur : 200
+OK - Lecture des bagages avec le jeton : 200
+OK - Lecture sans jeton : 401
+   En attente de la coupure du tunnel…
+2. Tunnel coupé
+OK - Même jeton, encore valable 14 min : aucune réponse
+OK - Site public toujours joignable : 200
+   En attente du rétablissement du tunnel…
+3. Tunnel rétabli
+OK - Même jeton accepté de nouveau : 200
+Bilan : 9 OK, 0 ECHEC

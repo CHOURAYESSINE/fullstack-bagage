@@ -1,0 +1,26 @@
+[
+  {
+    "image": "docker.io/library/fullstack-bagage-agents:latest",
+    "imageID": "sha256:1244b5db52d7f6a8e404c0efed7eea0e66a5d304359e0d41a044415f6efd8225"
+  },
+  {
+    "image": "docker.io/library/fullstack-bagage-api:phase04",
+    "imageID": "sha256:3f7c085c5f01441bd74a49d32c0dd64a56b0ab28ce59df18eed68b16c7ded56c"
+  },
+  {
+    "image": "docker.io/library/postgres:16",
+    "imageID": "sha256:1b3c642526f8d274b12bdcd93b90aeb7e68a1f59eb20613adb96ed561c01d98c"
+  },
+  {
+    "image": "docker.io/library/fullstack-bagage-api:phase04",
+    "imageID": "sha256:3f7c085c5f01441bd74a49d32c0dd64a56b0ab28ce59df18eed68b16c7ded56c"
+  },
+  {
+    "image": "docker.io/library/fullstack-bagage-network-tools:latest",
+    "imageID": "sha256:911aacdcf0ad4cb16258087cc5d4c2f5cee29f54d8bd8bbbca1408c97a2e92ff"
+  },
+  {
+    "image": "docker.io/library/fullstack-bagage-public:latest",
+    "imageID": "sha256:c54ad657dc364106f4d1c17e43630fefd1cb178255600c99512e835c08438f64"
+  }
+]

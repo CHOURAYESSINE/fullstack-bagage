@@ -1,10 +1,10 @@
 # Rapport technique — Gestion sécurisée des bagages aéroportuaires
 
-**État courant — phase 5 OVH :** application hébergée sur https://vps-8e16b3fe.vps.ovh.net, certificat HTTPS reconnu, WireGuard Internet direct et services privés. **174 contrôles OVH réussis**, en plus des 281 précédents, soit 455 observations/contrôles et 38 captures réelles. Recette métier, scans des ports sensibles, restauration et reprise après redémarrage validées. Sauvegarde quotidienne privée et copie manuelle hors VPS ; aucune haute disponibilité ni sauvegarde hors site automatique revendiquée. Les sections suivantes conservent l'historique ; [guide et preuves OVH](phases/05-ovh-soutenance.md).
+**État courant, 23 décembre 2026 :** application hébergée sur https://vps-4143f12d.vps.ovh.ca, avec certificat HTTPS reconnu, WireGuard et services privés. Ce serveur remplace celui d'octobre, qui n'est plus en ligne. Infrastructure : 28 contrôles sur 28. Les accès hors VPN sont enregistrés et signalés, la charge, la perte du disque et le redémarrage sont testés. Les sauvegardes sont copiées chaque jour sur le PC, qui prévient aussi si le site ne répond plus. Pas de haute disponibilité. Voir les phases [9](phases/09-ovh-decembre.md), [10](phases/10-alertes-charge-reprise.md) et [11](phases/11-automatisation.md). Les sections suivantes conservent l'historique des phases 0 à 4.
 
 **Étudiant :** Yessine Choura — IIT Sfax, ARSI  
-**Date :** 2 octobre 2026  
-**Périmètre :** projet de démonstration, phases 0 à 4 locales puis phase 5 sur un VPS OVH réel pour la soutenance. Les résultats de validation sont détaillés dans les guides et les preuves associées.
+**Date :** 2 octobre 2026, état courant mis à jour le 23 décembre 2026  
+**Périmètre :** projet de démonstration, phases 0 à 4 locales puis hébergement sur un serveur OVH réel pour la soutenance. Les résultats de validation sont détaillés dans les guides et les preuves associées.
 
 ## 1. Objectif du projet
 
@@ -25,7 +25,7 @@ Le code, les scripts et les guides sont conservés dans `C:\Users\User\Desktop\f
 | Conteneurs | Docker Desktop Linux et Docker Compose |
 | Orchestration | k3s mono-nœud dans k3d ; Deployments, StatefulSet, Jobs et NetworkPolicy |
 
-Les dépendances Angular sont verrouillées dans le fichier lock du projet. Les versions du cluster et les images utilisées sont consignées dans les preuves de phase 4. Le cluster est local et n’a pas été publié sur Internet.
+Les dépendances Angular sont verrouillées dans le fichier lock du projet. Les versions du cluster et les images utilisées sont consignées dans les preuves de phase 4. Le cluster de la phase 4 est local et n’a pas été publié sur Internet.
 
 ## 3. Modèle métier et données
 
@@ -107,6 +107,8 @@ Les phases réseau et Kubernetes ont été réalisées sur un seul poste. Les cl
 Les certificats proviennent d’une autorité locale explicitement fournie aux clients de test. Ils ne sont pas approuvés automatiquement par le navigateur Windows. Une exploitation réelle requiert une gestion des certificats, du renouvellement et de la révocation adaptée.
 
 Le cluster mono-nœud et son stockage local ne procurent pas de haute disponibilité. La recette finale a ajouté une sauvegarde logique restaurée dans une base séparée. Il reste à prévoir sauvegardes hors site avec reprise après perte du nœud, supervision et alertes, stratégie de mises à jour, gestion des comptes d’administration, registre d’images avec versions immuables, tests de charge et audit indépendant. Les logs et probes présents ne constituent pas un système complet de supervision.
+
+Mise à jour du 23 décembre 2026 : supervision avec alertes, essai de charge en lecture et reprise des données après perte du disque sont réalisés en [phase 10](phases/10-alertes-charge-reprise.md). La [phase 11](phases/11-automatisation.md) ajoute la copie automatique vers le PC, la charge en écriture et le renouvellement simulé du certificat. Le reste de cette liste demeure à prévoir.
 
 ## 10. Utilisation pour la soutenance
 

@@ -1,0 +1,247 @@
+Execution sous Windows 11 avec Docker Desktop - 23 decembre 2026
+PowerShell 7.6.9, Docker 29.8.1. Donnees fictives, aucun secret.
+
+Premier essai de Start-Phase03.ps1 : ECHEC, port UDP 51820 reserve par Windows (plage 51764-51863).
+Correction : 127.0.0.1:21820 sur Windows, 51820 reste le port interne. Second essai reussi.
+
+Initialize-Docker.ps1 : termine, code 0
+Start-Phase02.ps1 : termine, code 0
+Start-Phase03.ps1 : termine, code 0 (second essai)
+Start-Phase04.ps1 : termine, code 0 (cluster k3d existant conserve)
+
+== Test-Phase02.ps1 : 33 OK, 0 ECHEC
+OK - public : healthy, non-root, lecture seule
+OK - agents : healthy, non-root, lecture seule
+OK - Interface publique accessible
+OK - CSP et absence de mise en cache
+OK - Interface agents accessible localement
+OK - Route Angular profonde disponible
+OK - Hote agents non autorise refuse par Nginx
+OK - Origines agents explicitement limitees
+OK - API agents sans JWT refusee
+OK - Connexion administrateur via proxy agents
+OK - Proxy public interdit /api/auth/login avec JWT valide
+OK - Proxy public interdit /api/users avec JWT valide
+OK - Proxy public interdit /api/vols avec JWT valide
+OK - Proxy public interdit /api/bagages avec JWT valide
+OK - Compte fictif Superviseur cree
+OK - Connexion Superviseur via proxy
+OK - Compte fictif AgentEnregistrement cree
+OK - Connexion AgentEnregistrement via proxy
+OK - Compte fictif AgentTri cree
+OK - Connexion AgentTri via proxy
+OK - Compte fictif Administrateur cree
+OK - Connexion Administrateur via proxy
+OK - Creation vol par superviseur via interface agents
+OK - Enregistrement via proxy avec role autorise
+OK - Agent tri sans droit de creation de vol
+OK - Administrateur sans permission metier
+OK - Agent enregistrement sans liste globale
+OK - Superviseur sans gestion des comptes
+OK - Tri vers etape normale accepte
+OK - Saut etape sans superviseur refuse
+OK - Suivi public relie a PostgreSQL
+OK - Suivi sans identite ni identifiant interne
+OK - Modification interdite par le proxy public
+
+== Test-Automatiques.ps1 : 49 reussis, 0 echec, 0 ignore
+
+== Test-Phase03.ps1 : 40 OK, 0 ECHEC
+VALIDATION RESEAU - VPN - 2026-12-23T00:00:32.256089+00:00
+OK - Interface agents HTTPS joignable par WireGuard
+OK - Origine Angular limitee au VPN
+OK - Connexion JWT a travers le tunnel chiffre
+OK - JWT valide : liste comptes autorisee sur VPN
+OK - Sans JWT : API privee refusee en 401 meme sur VPN
+OK - Certificat agents verifie avec CA locale et TLS moderne
+OK - Handshake WireGuard non nul
+OK - Octets WireGuard recus et emis
+VALIDATION RESEAU - OUTSIDE - 2026-12-23T00:00:34.785321+00:00
+OK - Meme JWT valide : API privee injoignable hors VPN
+OK - Frontend agents injoignable hors VPN, route forcee incluse
+OK - API directe privee inaccessible depuis edge
+OK - API directe cote public inaccessible depuis edge
+OK - HTTPS public disponible hors VPN
+OK - Proxy public refuse /api/users avec JWT valide
+OK - Proxy public refuse /api/vols avec JWT valide
+OK - Proxy public refuse /api/bagages avec JWT valide
+OK - Proxy public refuse /api/auth/login avec JWT valide
+OK - Suivi public conserve sans identite personnelle
+OK - Certificat public verifie et TLS moderne
+OK - CA non approuvee : verification TLS refusee normalement
+OK - PostgreSQL injoignable depuis le reseau externe simule
+VALIDATION RESEAU - OFF - 2026-12-23T00:00:56.391361+00:00
+OK - Meme JWT valide : API privee injoignable hors VPN
+OK - Frontend agents injoignable hors VPN, route forcee incluse
+OK - API directe privee inaccessible depuis edge
+OK - API directe cote public inaccessible depuis edge
+OK - HTTPS public disponible hors VPN
+OK - Proxy public refuse /api/users avec JWT valide
+OK - Proxy public refuse /api/vols avec JWT valide
+OK - Proxy public refuse /api/bagages avec JWT valide
+OK - Proxy public refuse /api/auth/login avec JWT valide
+OK - Suivi public conserve sans identite personnelle
+OK - Certificat public verifie et TLS moderne
+VALIDATION RESEAU - RESTORED - 2026-12-23T00:01:13.716080+00:00
+OK - Tunnel retabli : le meme JWT redevient utilisable
+OK - api : aucun port publie sur Windows.
+OK - agents : aucun port publie sur Windows.
+OK - db : aucun port publie sur Windows.
+OK - Ancien port HTTP 18080 ferme sur Windows.
+OK - Ancien port HTTP 14200 ferme sur Windows.
+OK - Ancien port HTTP 14201 ferme sur Windows.
+OK - HTTP public redirige vers HTTPS (308).
+
+== Test-Phase04.ps1 : 52 OK, 0 ECHEC
+KUBERNETES - VPN - 2026-12-23T00:03:57.801370+00:00
+OK - Interface Angular agents servie par le pod via WireGuard
+OK - Origine Angular reservee au VPN
+OK - Connexion administrateur dans Kubernetes
+OK - JWT valide accepte via VPN
+OK - Sans JWT : refus applicatif 401 meme avec VPN
+OK - Administrateur sans privileges metier : creation vol refusee 403
+OK - Creation superviseur avec role explicite
+OK - Connexion superviseur
+OK - Creation vol persiste dans PostgreSQL Kubernetes
+OK - Enregistrement bagage et code aleatoire
+OK - Transition enregistre vers trie
+OK - Historique prive accessible au superviseur
+OK - Suivi public reel : statut trie et historique conserves
+OK - Suivi public sans identite du passager
+OK - Handshake WireGuard reel avec le pod Kubernetes
+OK - Certificat agents valide et TLS 1.2 ou 1.3
+KUBERNETES - OUTSIDE - 2026-12-23T00:04:01.396906+00:00
+OK - Meme JWT : API agents inaccessible sans tunnel
+OK - Pod agents inaccessible directement sur HTTPS
+OK - Pod API inaccessible directement avec JWT
+OK - Service ClusterIP API inaccessible avec JWT
+OK - PostgreSQL inaccessible depuis le client externe
+OK - Frontend public accessible en HTTPS sans VPN
+OK - Proxy public refuse /api/users meme avec JWT
+OK - Proxy public refuse /api/vols meme avec JWT
+OK - Proxy public refuse /api/bagages meme avec JWT
+OK - Proxy public refuse /api/auth/login meme avec JWT
+OK - Suivi public reel : statut trie et historique conserves
+OK - Suivi public sans identite du passager
+OK - Certificat public verifie avec la CA du cluster
+KUBERNETES - OFF - 2026-12-23T00:04:06.909163+00:00
+OK - Meme JWT : API agents inaccessible sans tunnel
+OK - Pod agents inaccessible directement sur HTTPS
+OK - Pod API inaccessible directement avec JWT
+OK - Service ClusterIP API inaccessible avec JWT
+OK - PostgreSQL inaccessible depuis le client externe
+OK - Frontend public accessible en HTTPS sans VPN
+OK - Proxy public refuse /api/users meme avec JWT
+OK - Proxy public refuse /api/vols meme avec JWT
+OK - Proxy public refuse /api/bagages meme avec JWT
+OK - Proxy public refuse /api/auth/login meme avec JWT
+OK - Suivi public reel : statut trie et historique conserves
+OK - Suivi public sans identite du passager
+OK - Certificat public verifie avec la CA du cluster
+KUBERNETES - RESTORED - 2026-12-23T00:04:12.191241+00:00
+OK - Tunnel retabli : meme JWT accepte a nouveau
+OK - Etiquette public autorisee : API repond 200.
+OK - Meme pod sans autorisation : API bloquee par NetworkPolicy.
+OK - Etiquette retablie : API repond de nouveau 200.
+KUBERNETES - PERSISTENCE - 2026-12-23T00:04:41.349525+00:00
+OK - Suivi public reel : statut trie et historique conserves
+OK - Suivi public sans identite du passager
+OK - Service api en ClusterIP sans IP externe.
+OK - Service agents en ClusterIP sans IP externe.
+OK - Service db en ClusterIP sans IP externe.
+OK - Chiffrement au repos des Secrets k3s actif.
+{'5432': False, '8080': False, '8443': False, '18080': False, '14201': False, '31443': True}
+
+== Test-FinalInfrastructure.ps1 : 27 OK, 0 ECHEC
+OK - public : pod pret
+OK - public : pas de jeton Kubernetes ni reseau hote
+OK - public : non-root sans elevation, fichiers en lecture seule
+OK - public : capabilities supprimees et ressources bornees
+OK - public : probe de disponibilite
+OK - agents : pod pret
+OK - agents : pas de jeton Kubernetes ni reseau hote
+OK - agents : non-root sans elevation, fichiers en lecture seule
+OK - agents : capabilities supprimees et ressources bornees
+OK - agents : probe de disponibilite
+OK - api : pod pret
+OK - api : pas de jeton Kubernetes ni reseau hote
+OK - api : non-root sans elevation, fichiers en lecture seule
+OK - api : capabilities supprimees et ressources bornees
+OK - api : probe de disponibilite
+OK - db : pod pret
+OK - db : pas de jeton Kubernetes ni reseau hote
+OK - db : non-root sans elevation, fichiers en lecture seule
+OK - db : capabilities supprimees et ressources bornees
+OK - db : probe de disponibilite
+OK - api : ClusterIP sans publication externe
+OK - agents : ClusterIP sans publication externe
+OK - db : ClusterIP sans publication externe
+OK - Policy refuse entrant et sortant par defaut
+OK - Compte PostgreSQL applicatif sans superuser/creation base/role
+OK - Historique : ajout sans modification/suppression/truncate
+OK - Ports cluster publies sur loopback uniquement
+
+== npm test (Angular, conteneur node:24 sur Docker Desktop) : 21 reussis (3 public, 18 agents), 0 echec
+
+== Test-FinalBusiness.ps1 : 49 OK, 0 ECHEC
+OK - Connexion administrateur initial
+OK - Creation compte fictif Superviseur
+OK - Connexion Superviseur
+OK - Creation compte fictif AgentEnregistrement
+OK - Connexion AgentEnregistrement
+OK - Creation compte fictif AgentTri
+OK - Connexion AgentTri
+OK - Creation compte fictif Administrateur
+OK - Connexion Administrateur
+OK - Superviseur cree vol
+OK - Agent tri ne cree pas de vol
+OK - Administrateur sans droits metier
+OK - Superviseur sans gestion des comptes
+OK - Agent enregistrement sans liste globale
+OK - Sans JWT : API privee refusee
+OK - JWT signature falsifiee refuse
+OK - Enregistrement bagage par role autorise
+OK - Agent enregistrement sans mise a jour statut
+OK - Saut etape agent tri refuse
+OK - Cycle normal vers trie
+OK - Cycle normal vers charge
+OK - Cycle normal vers en_vol
+OK - Cycle normal vers livre
+OK - Repetition meme statut refusee
+OK - Historique complet : cinq evenements
+OK - Tracabilite : agent et date sur chaque evenement
+OK - Suivi public livre et cinq evenements
+OK - Suivi public sans identite, motif ou agent
+OK - Enregistrement bagage par role autorise
+OK - Declaration perdu depuis enregistre
+OK - Recuperation sans motif superviseur refusee
+OK - Recuperation motivee par superviseur
+OK - Anomalie conservee avec motif dans historique prive
+OK - Filtrage par vol et statut
+OK - Poids invalide refuse
+OK - Public refuse users avec JWT valide
+OK - Public refuse vols avec JWT valide
+OK - Public refuse bagages avec JWT valide
+OK - Public refuse auth/login avec JWT valide
+OK - Ecriture suivi public interdite
+OK - Tracking malforme retourne 404
+OK - Compte fictif de verrouillage cree
+OK - Echec connexion 1
+OK - Echec connexion 2
+OK - Echec connexion 3
+OK - Echec connexion 4
+OK - Echec connexion 5
+OK - Verrouillage refuse mot de passe correct
+OK - Limitation debit connexion
+
+== Test-BackupRestore.ps1 : 10 OK, 0 ECHEC
+OK - Sauvegarde PostgreSQL au format custom produite
+OK - Restauration dans une base temporaire independante
+OK - Table roles : nombre et empreinte des donnees identiques
+OK - Table users : nombre et empreinte des donnees identiques
+OK - Table vols : nombre et empreinte des donnees identiques
+OK - Table bagages : nombre et empreinte des donnees identiques
+OK - Table historique_statuts : nombre et empreinte des donnees identiques
+OK - Droits applicatifs de historique restaures : lecture/ajout, sans modification/suppression
+OK - Aucun historique orphelin apres restauration
+OK - Base temporaire supprimee ; base active conservee

@@ -1,0 +1,9 @@
+{
+  "dateUtc": "2026-12-23T00:01:13.745774+00:00",
+  "checks": [
+    {
+      "test": "Tunnel retabli : le meme JWT redevient utilisable",
+      "resultat": "OK"
+    }
+  ]
+}

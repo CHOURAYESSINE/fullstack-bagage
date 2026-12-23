@@ -1,0 +1,66 @@
+# Captures du serveur OVH, décembre 2026
+
+Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubuntu 26.04 LTS). Heures en UTC+1. Pour le terminal, l'heure est celle du lancement.
+
+| N° | Sujet | Date et heure | Prise depuis |
+|---|---|---|---|
+| [01](01-accueil-public.png) | Accueil du site public | 23/12/2026 02:03:16 | Edge, PC Windows 11 |
+| [02](02-suivi-bagage-trie.png) | Suivi public d'un bagage « Trié » | 23/12/2026 02:03:40 | Edge, PC Windows 11 |
+| [03](03-connexion-agents-vpn.png) | Connexion à l'espace agents, par le VPN | 23/12/2026 02:03:20 | Edge, PC Windows 11 |
+| [04](04-tableau-de-bord-superviseur.png) | Tableau de bord du superviseur | 23/12/2026 02:03:22 | Edge, PC Windows 11 |
+| [05](05-enregistrement-recu-qr.png) | Enregistrement d'un bagage et reçu avec QR code | 23/12/2026 02:03:30 | Edge, PC Windows 11 |
+| [06](06-transition-agent-tri.png) | Passage à « Trié » par l'agent de tri | 23/12/2026 02:03:38 | Edge, PC Windows 11 |
+| [07](07-correction-exceptionnelle-historique.png) | Correction exceptionnelle motivée et historique | 23/12/2026 02:03:42 | Edge, PC Windows 11 |
+| [08](08-creation-compte.png) | Création d'un compte | 23/12/2026 02:03:50 | Edge, PC Windows 11 |
+| [09](09-gestion-compte.png) | Gestion d'un compte (désactivation) | 23/12/2026 02:03:52 | Edge, PC Windows 11 |
+| [10](10-vols-ouverts-et-annule.png) | Vols ouverts et vol annulé | 23/12/2026 02:03:54 | Edge, PC Windows 11 |
+| [11a](11a-reaffectation-choix-du-vol.png) | Réaffectation : choix du vol de remplacement | 23/12/2026 02:03:56 | Edge, PC Windows 11 |
+| [11b](11b-reaffectation-resultat.png) | Réaffectation : résultat | 23/12/2026 02:03:57 | Edge, PC Windows 11 |
+| [12](12-changement-de-vol-historique.png) | Changement de vol dans l'historique | 23/12/2026 02:03:59 | Edge, PC Windows 11 |
+| [13](13-recherche-par-nom-historique.png) | Recherche par nom et historique nominatif | 23/12/2026 02:04:02 | Edge, PC Windows 11 |
+| [14](14-origine-non-autorisee.png) | Refus de l'interface agents pour une origine non autorisée | 23/12/2026 02:04:05 | Edge, PC Windows 11 |
+| [15](15-kubernetes-noeud-pods-services.png) | Nœud, pods et services Kubernetes | 23/12/2026 02:05:02 | Terminal, PC Windows 11 |
+| [16](16-vpn-coupure-retablissement.png) | Accès par VPN, coupure, rétablissement | 23/12/2026 02:05:09 | Terminal, PC Windows 11 |
+| [17](17-refus-et-ports-fermes-sans-vpn.png) | Refus et ports sans service, sans VPN | 23/12/2026 02:05:28 | Terminal, PC Windows 11 |
+| [18](18-persistance-pod-base-remplace.png) | Données conservées après remplacement du pod PostgreSQL | 23/12/2026 02:05:50 | Terminal, PC Windows 11 |
+| [19](19-sauvegarde-restauration-base-separee.png) | Sauvegarde et restauration dans une base séparée | 23/12/2026 02:06:12 | Terminal, PC Windows 11 |
+| [20](20-sauvegarde-chiffree-et-supervision.png) | Sauvegarde chiffrée et supervision | 23/12/2026 02:06:19 | Terminal, PC Windows 11 |
+| [21](21-infrastructure-apres-corrections.png) | Bilan de l'infrastructure après correction des trois échecs | 23/12/2026 02:22:08 | Terminal, PC Windows 11 |
+| [22](22-alerte-hors-vpn.png) | Tentatives hors VPN enregistrées et alerte reçue | 23/12/2026 02:49:23 | Terminal, PC Windows 11 |
+| [23](23-charge-lecture.png) | Charge en lecture, 5, 20 et 50 utilisateurs | 23/12/2026 02:53:14 | Terminal, PC Windows 11 |
+| [24](24-reprise-perte-disque.png) | Reprise des données après perte simulée du serveur | 23/12/2026 02:49:48 | Terminal, PC Windows 11 |
+| [25](25-bilan-infrastructure.png) | Bilan de l'infrastructure avec la nouvelle surveillance | 23/12/2026 02:54:38 | Terminal, PC Windows 11 |
+| 26 | Reprise après le redémarrage du serveur (image gardée hors du dépôt public) | 23/12/2026 02:57:03 | Terminal, PC Windows 11 |
+| [28](28-copie-automatique.png) | Copie automatique d'une sauvegarde sur le PC | 23/12/2026 03:16:00 | Terminal, PC Windows 11 |
+| [29](29-alerte-depuis-pc.png) | Alerte envoyée par le PC, site arrêté puis rétabli | 23/12/2026 03:24:44 | Terminal, PC Windows 11 |
+| [30](30-charge-ecriture.png) | Charge en écriture sur une base jetable du PC | 23/12/2026 03:16:36 | Terminal, PC Windows 11 |
+| [31](31-renouvellement-certificat-simule.png) | Renouvellement simulé du certificat | 23/12/2026 03:23:19 | Terminal, PC Windows 11 |
+| [33](33-wireguard-windows-natif.png) | WireGuard natif : tunnel activé, coupé, rétabli | 23/12/2026 03:20:12 | Terminal, PC Windows 11 |
+| `27-alertes-ntfy-telephone.png` | Capture du téléphone prise par l'auteur le 23/12 à 03:04, recadrée pour retirer le nom secret du sujet. | | |
+
+## Comment elles ont été prises
+
+- **01 à 14** : Microsoft Edge sans fenêtre, piloté par Playwright, page de 1400 px à l'échelle 2. Chaque action (saisie, clic) est faite dans l'application du serveur. La hauteur de page est agrandie pour montrer tout le contenu.
+- **03 à 13** : adresse `https://10.77.0.1:8443`. Edge passe par un relais local vers un conteneur Docker, qui rejoint le serveur par WireGuard. Le certificat de la CA privée du projet est accepté par son empreinte, pas par le magasin Windows.
+- **14** : la même interface ouverte volontairement sous `https://localhost:18443`, une origine absente de la liste autorisée. Ce contrôle est fait par la page ; il complète le VPN et ne le remplace pas.
+- **15 à 31** : fenêtre de console Windows réelle, photographiée après l'exécution des commandes affichées.
+- **22** : le script masque les adresses IP. C'est le second passage ; le premier avait trois échecs, expliqués dans la [phase 10](../../phases/10-alertes-charge-reprise.md).
+- **26** : les durées ont été relevées pendant le redémarrage de 02:55:36 ; les contrôles sont faits au moment de la capture.
+- **28 et 31** : dernier passage ; les échecs précédents sont expliqués dans la [phase 11](../../phases/11-automatisation.md).
+- **33** : essai fait de 03:13 à 03:15. Sa fenêtre était réduite au moment de la photo ; la capture réaffiche le journal enregistré pendant l'essai.
+
+Passagers, vols et comptes fictifs. Aucune retouche, aucun mot de passe, jeton ou clé visible. Les captures d'octobre restent dans leurs dossiers.
+
+## Résultats des essais, 23 décembre 2026
+
+| Essai | Client | OK | Échec |
+|---|---|---:|---:|
+| Recette métier par le VPN | Conteneur Docker du PC | 49 | 0 |
+| Accès par VPN, sans VPN, rétabli (IPv4) | Conteneur Docker du PC | 33 | 0 |
+| Ports en IPv6, sans VPN | PC Windows 11 | 9 | 0 |
+| Sauvegarde et restauration | Serveur, par SSH | 10 | 0 |
+| Persistance | Serveur, par SSH | 2 | 0 |
+| Supervision | Serveur, par SSH | 7 | 0 |
+| Infrastructure | Serveur, par SSH | 23 | 3 |
+
+Tableau du premier passage. Les trois échecs : mot de passe SSH encore accepté, sauvegarde quotidienne non programmée, pare-feu `ufw` inactif. Ils ont été corrigés à 02:20 ; `Inspect-Ovh.py` donne ensuite 26 OK et 0 échec (capture 21). Détail : [phase-08-ovh.txt](../../preuves/phase-08-ovh.txt).
