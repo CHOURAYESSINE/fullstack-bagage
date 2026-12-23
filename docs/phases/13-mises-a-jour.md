@@ -132,6 +132,35 @@ Ces scripts réécrivent les fichiers de `docs/preuves` des phases 1 à 4. Les o
 
 Captures faites sur le PC, dans [captures/phase-13](../captures/INDEX.md) : Swagger, base connectée, accès refusé, suivi public, Docker Desktop, API en conteneur, réseau des conteneurs et tests des interfaces.
 
+## Captures refaites avec .NET 10
+
+Le 23 décembre 2026, à partir de 14:17 UTC, les essais dont les captures dataient d'avant .NET 10 ont été relancés, avec les mêmes scripts et sans redémarrer le serveur.
+
+| Capture | Essai | OK | Échec |
+|---|---|---:|---:|
+| 18 | Persistance après remplacement du pod de la base | 2 | 0 |
+| 19 | Sauvegarde et restauration dans une base séparée | 10 | 0 |
+| 20 | Supervision | 7 | 0 |
+| 24 | Perte simulée du serveur, reprise en 10 s | 14 | 0 |
+| 28 | Copie automatique | 6 | 0 |
+| 29 | Alerte envoyée par le PC, site arrêté 37 s | 9 | 0 |
+| 31 | Renouvellement simulé, 104 requêtes et 0 échec pendant l'essai | 6 | 0 |
+| 34 | Attaques contre la copie d'essai | 45 | 0 |
+
+Aucun de ces essais n'a échoué au premier passage. La ligne « ECHEC » visible sur la capture 28 est l'erreur provoquée exprès avec un faux serveur.
+
+Charge en écriture (capture 30), sur une base jetable du PC, 15 secondes par palier :
+
+| Utilisateurs simultanés | Requêtes | Échecs | Requêtes/s | Médiane | 95 % sous |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 10214 | 0 | 681 | 7 ms | 12 ms |
+| 20 | 19087 | 0 | 1272 | 14 ms | 28 ms |
+| 50 | 19524 | 0 | 1299 | 35 ms | 72 ms |
+
+9768 bagages enregistrés, tous retrouvés, avec des codes différents et un seul événement initial chacun.
+
+La capture 26 réaffiche le journal du redémarrage de 13:20:31 UTC. Les captures 01, 03, 14 et 32 ont aussi été refaites. Les captures 02, 04 à 13, 16, 17, 22, 23 et 33 demandent une connexion avec les comptes de démonstration : elles datent encore d'avant .NET 10. La 27, prise au téléphone, n'est pas refaite.
+
 ## Problèmes rencontrés
 
 - **Envoi de l'image interrompu.** La liaison entre le PC et le serveur s'est coupée plusieurs fois. L'image a été renvoyée en morceaux, avec contrôle d'empreinte. Rien n'avait changé sur le serveur.

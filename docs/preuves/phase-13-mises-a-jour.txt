@@ -902,3 +902,197 @@ OK - Historique : ajout sans modification/suppression/truncate
 OK - Ports cluster publies sur loopback uniquement
 
 Compilation native sur Windows : ECHEC, NETSDK1045. Le PC a seulement le SDK 9.0.306, qui ne sait pas compiler .NET 10.
+
+######## Essais refaits avec .NET 10 pour les captures, 23 décembre 2026 (heures UTC+1)
+
+== Capture 18 : Persistance
+2026-12-23T15:17:07.8084935+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/persistance.sh
+Avant : pod c4f00c53-e2bc-4e30-bdec-b5c33d94bacb
+        comptes=27 vols=10 bagages=18 historique=62 empreinte=12e5c258dcd30e70422b27beef58bcdf
+pod "db-0" deleted from bagage namespace
+partitioned roll out complete: 1 new pods have been updated...
+pod/db-0 condition met
+Apres : pod 0b0f49af-8c40-4cc0-a6e4-3063e97ec18c
+        comptes=27 vols=10 bagages=18 historique=62 empreinte=12e5c258dcd30e70422b27beef58bcdf
+OK - Le pod PostgreSQL a ete remplace
+OK - Donnees identiques apres remplacement
+
+== Capture 19 : Sauvegarde et restauration
+2026-12-23T15:17:28.2345553+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/restauration.sh
+OK - Sauvegarde PostgreSQL au format custom produite
+OK - Restauration dans une base temporaire independante
+OK - Table roles : nombre et empreinte des donnees identiques
+OK - Table users : nombre et empreinte des donnees identiques
+OK - Table vols : nombre et empreinte des donnees identiques
+OK - Table bagages : nombre et empreinte des donnees identiques
+OK - Table historique_statuts : nombre et empreinte des donnees identiques
+OK - Droits applicatifs de historique restaures : lecture/ajout, sans modification/suppression
+OK - Aucun historique orphelin apres restauration
+OK - Base temporaire supprimee ; base active conservee
+
+== Capture 20 : Sauvegarde chiffrée et supervision
+2026-12-23T15:17:35.5528857+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/outils/supervision.sh
+Sauvegarde PostgreSQL chiffrée créée et empreinte enregistrée.
+OK - Site public accessible en HTTPS
+OK - Suivi public relié à la base
+OK - API et interfaces prêtes dans Kubernetes
+OK - PostgreSQL prêt
+OK - Sauvegarde chiffrée de moins de 26 heures
+OK - Certificat TLS valable plus de 14 jours
+OK - Disque utilisé à moins de 85 %
+
+== Capture 24 : Perte simulée du serveur
+2026-12-23T15:19:55.0691312+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\reprise.py
+OK - Image de l'API du PC identique à celle du serveur
+OK - Sauvegarde chiffrée créée : bagage-20261223T142001Z.dump.cms
+OK - Copiée sur le PC, empreinte vérifiée, déchiffrée avec la clé privée du PC (22778 octets)
+OK - Base neuve démarrée
+OK - Aucune table avant la restauration
+OK - roles : 4 ligne(s), empreinte identique
+OK - users : 27 ligne(s), empreinte identique
+OK - vols : 10 ligne(s), empreinte identique
+OK - bagages : 18 ligne(s), empreinte identique
+OK - historique_statuts : 62 ligne(s), empreinte identique
+OK - API neuve reliée à la base restaurée
+OK - Suivi d'un bagage enregistré avant la perte
+OK - Connexion avec un compte créé avant la perte
+Durée de la reprise des données et de l’API : 10 s
+OK - Copie déchiffrée et fichiers temporaires supprimés
+
+== Capture 26 : Journal du redémarrage de 13:20:31 UTC, réaffiché
+2026-12-23T15:19:55.0761322+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\redemarrage-journal.py
+Redémarrage lancé le 2026-12-23T13:20:31Z, durées relevées à ce moment :
+   SSH (nouveau démarrage) : de retour après 30 s
+   site HTTPS : de retour après 60 s
+   suivi public (API et base) : de retour après 61 s
+   interface interne par le VPN : de retour après 62 s
+OK - Nouvel identifiant de démarrage
+   noyau 7.0.0-56-generic, up 0 minutes
+OK - Cinq tables, empreintes identiques à celles d’avant
+OK - Pods prêts : agents, api, db, public
+OK - Quatre minuteries actives
+OK - Pare-feu et Docker actifs
+OK - autre site : 7 conteneurs présents et toujours arrêtés
+OK - Volumes Docker tous présents
+Bilan serveur : 7 OK, 0 ECHEC
+(relevé à 13:21 UTC, avant la recette ; la recette ajoute ensuite ses données fictives)
+
+== Capture 28 : Copie automatique
+2026-12-23T15:17:59.7059971+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\copie-auto.py
+   2026-12-23 15:18:17 OK - Copiée, empreinte vérifiée : bagage-20261223T141802Z.dump.cms (23367 octets)
+OK - Tâche planifiée lancée : code 0, nouvelle sauvegarde copiée
+   2026-12-23 15:18:26 OK - Déjà copiée, empreinte vérifiée : bagage-20261223T141802Z.dump.cms
+OK - Second passage : code 0, aucun doublon (7 copies)
+   2026-12-23 15:18:29 ECHEC - serveur injoignable ou commande refusée (code 255)
+OK - Serveur faux : code 1, copies intactes
+OK - Rotation : 14 copies gardées, fichier étranger conservé
+OK - Copie déchiffrée à la main et lisible : 7 tables
+OK - Version déchiffrée supprimée
+Bilan : 6 OK, 0 ECHEC
+
+== Capture 29 : Alerte envoyée par le PC
+2026-12-23T15:21:39.5461954+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\arret-public.py
+OK - Site joignable avant l’essai
+OK - Site public arrêté sur le serveur
+OK - Premier échec : aucune alerte
+   Reçu : Bagage, vu du PC : le site ne répond plus (deux échecs de suite).
+OK - Deuxième échec : une alerte reçue
+OK - Troisième échec : pas de deuxième alerte
+OK - Site de nouveau joignable, après 37 s d’arrêt
+   Reçu : Bagage, vu du PC : le site répond de nouveau.
+OK - Rétablissement reçu
+OK - Site joignable : aucun autre message
+OK - Internet absent simulé, trois passages : aucune conclusion, aucun message
+Bilan : 9 OK, 0 ECHEC
+
+== Capture 30 : Charge en écriture, base jetable du PC
+2026-12-23T15:20:32.5800405+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\scripts\Test-Charge-Ecritures.py
+OK - Base neuve et isolée, un vol et un bagage fictifs
+Utilisateurs | Requêtes | Échecs | Requêtes/s | Médiane | 95 % sous
+           5 |    10214 |      0 |        681 |    7 ms |    12 ms
+          20 |    19087 |      0 |       1272 |   14 ms |    28 ms
+          50 |    19524 |      0 |       1299 |   35 ms |    72 ms
+Bagages enregistrés (réponses 201) : 9768
+OK - Aucune requête en échec
+OK - Aucune erreur pendant la charge
+OK - Bagages ajoutés en base : 9768, réponses 201 : 9768
+OK - Codes de suivi tous différents : 9769 pour 9769 bagages
+OK - Bagages sans exactement un événement initial : 0
+OK - Conteneurs d'essai supprimés
+
+== Capture 31 : Renouvellement simulé du certificat
+2026-12-23T15:17:59.7362210+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\work\vps-2026-12\certificat.py
+OK - Avant : même certificat servi, sur disque et dans Kubernetes
+   Simulating renewal of an existing certificate for vps-4143f12d.vps.ovh.ca
+   Hook 'deploy-hook' ran with output:
+   deployment "public" successfully rolled out
+   Congratulations, all simulated renewals succeeded:
+   /etc/letsencrypt/live/vps-4143f12d.vps.ovh.ca/fullchain.pem (success)
+OK - Simulation certbot : code 0
+OK - Crochet exécuté : Nginx public redémarré par un nouveau pod
+OK - Après : certificat servi, sur disque et dans Kubernetes inchangé
+OK - Site en ligne pendant l’essai : 104 requêtes, 0 échec(s)
+OK - Minuterie certbot active
+Fin de validité du vrai certificat : Mar 22 23:41:11 2027 GMT
+Bilan : 6 OK, 0 ECHEC
+
+== Capture 34 : Attaques contre la copie d’essai
+2026-12-23T15:17:59.6699572+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\scripts\Test-Attaques.py
+OK - Matrice : 15 routes x 5 profils = 75 
+OK - Contrôle : jeton recréé valide 
+OK - JWT falsifiés (9) 
+OK - Entrée « SQL login » : 401 
+OK - Entrée « NUL login » : 400 
+OK - Entrée « type login » : 400 
+OK - Entrée « NUL compte » : 400 
+OK - Entrée « SQL recherche » : 200 
+OK - Entrée « NUL recherche » : 400 
+OK - Entrée « NUL recherche vols » : 400 
+OK - Entrée « NUL recherche comptes » : 400 
+OK - Entrée « NUL passager » : 400 
+OK - Entrée « poids minuscule » : 400 
+OK - Entrée « poids enorme » : 400 
+OK - Entrée « poids NaN » : 400 
+OK - Entrée « motif NUL » : 400 
+OK - Entrée « statut objet » : 400 
+OK - Entrée « NUL vol » : 400 
+OK - Entrée « date max » : 400 
+OK - Entrée « unicode seul » : 400 
+OK - Entrée « corps vide » : 400 
+OK - Entrée « null » : 400 
+OK - Entrée « page » : 400 
+OK - Entrée « page neg » : 400 
+OK - Entrée « role null » : 400 
+OK - Entrée « mdp null » : 400 
+OK - Corps de 31 Mo : 413 
+OK - Suivi : champs publics seulement 
+OK - Suivi : 60 par minute 
+OK - Verrouillage après 5 échecs 
+OK - Autre poste non bloqué 
+   Force brute répartie :  {401: 60} puis bon mot de passe : 200
+OK - Temps compte connu 270 ms / inconnu 268 ms 
+OK - 20 changements simultanés : un seul gagnant 
+OK - Compte désactivé : jeton refusé aussitôt 
+OK - Adresse /swagger : 404 
+OK - Adresse /swagger/v1/swagger.json : 404 
+OK - Adresse /openapi : 404 
+OK - Adresse /metrics : 404 
+OK - Adresse /api/../health/ready : 200 
+OK - Adresse /.env : 404 
+OK - Mot de passe courant refusé (Password1234) 
+OK - Identifiant avec une lettre cyrillique imitant le a : refusé 
+OK - Compte SQL de l'application : historique impossible à effacer
+OK - Création de compte écrite dans le journal, sans mot de passe
+OK - Conteneurs d'essai supprimés
+
+== Capture 32 : page publique GitHub, exécution 51350827164, commit 803d224, Success, 1 min 8 s
