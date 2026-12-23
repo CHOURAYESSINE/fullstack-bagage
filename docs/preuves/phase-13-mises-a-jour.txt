@@ -1095,7 +1095,7 @@ OK - Compte SQL de l'application : historique impossible à effacer
 OK - Création de compte écrite dans le journal, sans mot de passe
 OK - Conteneurs d'essai supprimés
 
-== Capture 32 : page publique GitHub, exécution 51350827164, commit 803d224, Success, 1 min 8 s
+== Capture 32 : page publique GitHub, exécution 51350827164, commit 803d224 (devenu 06518d0 après la réécriture de l'historique du 23/12, contenu identique), Success, 1 min 8 s
 
 ######## Essais avec connexion, lancés par l’auteur, 23 décembre 2026 (heures UTC+1)
 

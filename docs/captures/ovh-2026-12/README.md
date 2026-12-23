@@ -44,6 +44,7 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 | [38](38-mise-a-jour-k3s.png) | Journal de la mise à jour de k3s, nœud et pods | 23/12/2026 14:26:09 | Terminal, PC Windows 11 |
 | [39](39-systeme-apres-redemarrage.png) | Noyau, versions et pods après le redémarrage | 23/12/2026 14:25:05 | Terminal, PC Windows 11 |
 | `27-alertes-ntfy-telephone.png` | Capture du téléphone prise par l'auteur le 23/12 à 03:04, recadrée pour retirer le nom secret du sujet. | | |
+| [40](40-alertes-telephone-net10.png) | Alertes reçues sur le téléphone après le passage à .NET 10 : accès hors VPN refusés, site injoignable puis rétabli. Haut d'écran coupé pour retirer le nom secret du sujet | 23/12/2026 16:57 | Téléphone de l'auteur, application ntfy |
 
 ## Comment elles ont été prises
 
