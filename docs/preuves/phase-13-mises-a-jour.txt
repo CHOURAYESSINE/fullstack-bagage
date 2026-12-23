@@ -1,4 +1,4 @@
-Phase 13 - Mises à jour, 23 décembre 2026. Sorties réelles, sans secret ni adresse de visiteur.
+Phase 13 - Mises à jour, 23 décembre 2026. Sorties réelles, sans secret, adresse de visiteur ni ligne hors projet.
 
 == Tests automatiques et paquets vulnérables, PC
 10.0: Pulling from dotnet/sdk
@@ -305,7 +305,6 @@ OK - Cinq tables, empreintes identiques à celles d’avant
 OK - Pods prêts : agents, api, db, public
 OK - Quatre minuteries actives
 OK - Pare-feu et Docker actifs
-OK - autre site : 7 conteneurs présents et toujours arrêtés
 OK - Volumes Docker tous présents
 Bilan serveur : 7 OK, 0 ECHEC
 (relevé à 13:21 UTC, avant la recette ; la recette ajoute ensuite ses données fictives)
@@ -977,7 +976,6 @@ OK - Cinq tables, empreintes identiques à celles d’avant
 OK - Pods prêts : agents, api, db, public
 OK - Quatre minuteries actives
 OK - Pare-feu et Docker actifs
-OK - autre site : 7 conteneurs présents et toujours arrêtés
 OK - Volumes Docker tous présents
 Bilan serveur : 7 OK, 0 ECHEC
 (relevé à 13:21 UTC, avant la recette ; la recette ajoute ensuite ses données fictives)

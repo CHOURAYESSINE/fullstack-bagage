@@ -16,7 +16,7 @@ Examiner le projet comme le ferait une personne qui ne le connaît pas, corriger
 4. Analyse des images avec Trivy, sur le PC.
 5. Correction, installation avec sauvegarde, puis nouveaux contrôles.
 
-Aucun déni de service, aucune force brute SSH, aucun essai contre l'autre site du serveur.
+Aucun déni de service, aucune force brute SSH.
 
 ## Fichiers
 
@@ -116,7 +116,6 @@ Sauvegarde chiffrée, copie des fichiers et des réglages, anciennes images gard
 ## Ce qui n'a pas été contrôlé
 
 - Résistance à un déni de service et force brute SSH.
-- L'autre site du serveur, en pause.
 - Les comptes OVH, GitHub et ntfy, le téléphone et la sécurité générale du PC.
 - Les failles inconnues des outils utilisés.
 

@@ -84,7 +84,6 @@ Ces contrôles ont réussi au premier passage.
 
 - **Données.** Les empreintes des cinq tables sont identiques avant les travaux, après .NET 10, après k3s et après le redémarrage. La recette, lancée ensuite, ajoute des données fictives et désactive ses propres comptes.
 - **Adresse des visiteurs.** Toujours transmise, vérifiée en IPv4 et en IPv6. Le répartiteur n'a pas été recréé.
-- **Autre site du serveur.** Conteneurs toujours arrêtés, images et volumes intacts.
 - **Trivy.** Nouvelle image de l'API : 0 faille critique, 0 haute, 39 moyennes et 5 faibles ; 0 avec un correctif disponible. L'image précédente avait 1 critique et 11 hautes, sans correctif (phase 12).
 
 Captures : [37](../captures/ovh-2026-12/37-net10-tests.png), [38](../captures/ovh-2026-12/38-mise-a-jour-k3s.png), [39](../captures/ovh-2026-12/39-systeme-apres-redemarrage.png). Les captures 15, 25, 35 et 36 ont été refaites. Preuve : [phase-13-mises-a-jour.txt](../preuves/phase-13-mises-a-jour.txt).

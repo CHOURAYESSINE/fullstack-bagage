@@ -32,7 +32,7 @@ sudo certbot renew --dry-run --run-deploy-hooks
 
 Les copies et les journaux sont dans `work/sauvegardes-pc` et `work/surveillance-pc`, ignorés par Git. Pour lire une copie : `scripts/Open-Backup.sh`, puis supprimer la version déchiffrée.
 
-**Si l'autre site du serveur est remis en marche, bagages s'arrête.** Lancer d'abord `Installer-Taches-PC.ps1 -Supprimer`, sinon le PC enverra une fausse alerte.
+**Avant d'arrêter l'application sur le serveur,** lancer `Installer-Taches-PC.ps1 -Supprimer`, sinon le PC enverra une fausse alerte.
 
 ## Résultats
 
@@ -77,9 +77,9 @@ Preuve : [phase-11-automatisation.txt](../preuves/phase-11-automatisation.txt). 
 - Les deux tâches ne tournent que si le PC est allumé et la session Windows ouverte.
 - La copie utilise la clé SSH d'administration du PC.
 - La charge en écriture n'a pas été mesurée sur le serveur, pour ne pas remplir sa base.
-- Le vrai renouvellement aura lieu vers le 20 février 2027. Il demande le port 80 : il échouera si l'autre site l'occupe à ce moment.
+- Le vrai renouvellement aura lieu vers le 20 février 2027. Il demande le port 80 : il échouera si ce port est occupé à ce moment.
 - Un seul serveur : pas de haute disponibilité. Pas d'audit de sécurité indépendant.
 
 ## Prochaine étape
 
-Après la soutenance, retirer les deux tâches du PC, puis relancer l'autre site.
+Après la soutenance, retirer les deux tâches du PC.

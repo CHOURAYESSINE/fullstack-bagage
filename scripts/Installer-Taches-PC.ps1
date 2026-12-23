@@ -2,7 +2,7 @@
 #   Bagage-Copie-Sauvegardes : chaque jour à 09:00, rattrapée si le PC était éteint.
 #   Bagage-Surveillance-PC   : toutes les 5 minutes.
 # Les tâches tournent quand la session Windows est ouverte. Les copies et journaux de work ne sont jamais supprimés.
-# Avant de reprendre l'autre site du serveur, qui arrête bagages, lancer -Supprimer pour éviter une fausse alerte.
+# Avant d'arrêter l'application sur le serveur, lancer -Supprimer pour éviter une fausse alerte.
 param([switch]$Supprimer)
 $ErrorActionPreference='Stop'
 $taches=[ordered]@{

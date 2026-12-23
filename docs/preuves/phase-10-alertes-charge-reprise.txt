@@ -1,5 +1,5 @@
 Phase 10 - vps-4143f12d.vps.ovh.ca - 23 décembre 2026
-Sujet ntfy, adresses IP, secrets et nom de l'autre site retirés. Dates en tête de bloc : UTC+1.
+Sujet ntfy, adresses IP, secrets et lignes hors projet retirés. Dates en tête de bloc : UTC+1.
 
 == Alerte hors VPN, premier passage
 2026-12-23, 01:43 à 01:48 UTC. Premier passage : 8 OK, 3 ECHEC.
@@ -129,7 +129,6 @@ OK - Cinq tables, empreintes identiques à celles d’avant
 OK - Pods prêts : agents, api, db, public
 OK - Quatre minuteries actives
 OK - Pare-feu et Docker actifs
-OK - (autre site) : 7 conteneurs présents et toujours arrêtés
 OK - Volumes Docker tous présents
 Bilan serveur : 7 OK, 0 ECHEC
 VPN, essai vpn : 11 OK, 0 ECHEC

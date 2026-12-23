@@ -4,7 +4,7 @@ Date : 23 décembre 2026.
 
 ## Objectif
 
-Installer la version finale sur `vps-4143f12d.vps.ovh.ca`, refaire les essais depuis Internet et reprendre les captures. Le serveur hébergeait déjà un autre site : il est sauvegardé et mis en pause, sans suppression.
+Installer la version finale sur `vps-4143f12d.vps.ovh.ca`, refaire les essais depuis Internet et reprendre les captures.
 
 ## Fichiers
 
@@ -13,7 +13,6 @@ Installer la version finale sur `vps-4143f12d.vps.ovh.ca`, refaire les essais de
 - `scripts/Test-Ovh-Internet.py` : un port est déclaré sans service si aucune réponse applicative n'arrive, avec le port 443 comme témoin.
 - `scripts/Inspect-Ovh.py` : tous les contrôles sont exécutés, même après un échec.
 - `scripts/Test-Ovh-Ports-Ipv6.py` : ports du serveur vus en IPv6.
-- Un script gardé hors du dépôt arrête les minuteries et ce projet, puis relance le site mis en pause.
 - `scripts/Configure-Ovh-Maintenance.sh` : pare-feu, sauvegarde quotidienne, supervision et SSH par clé.
 
 ## Commandes sur le serveur
@@ -81,9 +80,8 @@ La recette métier, la persistance et la restauration n'ont pas été refaites a
 - Une seule clé SSH est autorisée : sa perte oblige à passer par la console OVH.
 - Les sauvegardes quotidiennes restent sur le serveur ; aucune copie automatique ailleurs, aucune adresse d'alerte configurée.
 - Les ports publiés par Docker en IPv4 ne passent pas par les règles `ufw` : seuls 443/tcp et 52820/udp sont publiés.
-- Script de reprise contrôlé pour la syntaxe et la présence des conteneurs, mais pas exécuté.
 - Redémarrage du serveur et tunnel WireGuard Windows non testés sur ce serveur.
 
 ## Prochaine étape
 
-Importer le nouveau profil VPN sur le PC de soutenance, puis relancer l'autre site après la soutenance.
+Importer le nouveau profil VPN sur le PC de soutenance.
