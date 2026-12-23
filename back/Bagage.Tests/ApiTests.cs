@@ -434,3 +434,50 @@ public class BagagesTests(ApiFixture api)
             Assert.Equal("42501", (await Assert.ThrowsAsync<PostgresException>(() => api.SqlApplication(commande))).SqlState);
     }
 }
+
+[Collection("api")]
+[Trait("Category", "Integration")]
+public class EntreesHostilesTests(ApiFixture api)
+{
+    [Fact]
+    public async Task Une_donnee_illisible_est_refusee_sans_erreur_interne()
+    {
+        var admin = api.Client(await api.Admin());
+        var superviseur = await api.Compte(Roles.Superviseur);
+        var client = api.Client(superviseur.Token);
+        var vol = await api.Vol(superviseur.Token);
+        var bagage = (await api.Bagage(superviseur.Token, vol)).GetProperty("id").GetGuid();
+        var depart = DateTimeOffset.UtcNow.AddDays(1);
+        HttpResponseMessage[] reponses =
+        [
+            await api.Client().PostAsJsonAsync("/api/auth/login", new { login = "a\0b", password = "x" }),
+            await admin.PostAsJsonAsync("/api/users", new { login = "a\0b", password = "Compte-Test-12345", role = Roles.Tri }),
+            await admin.GetAsync("/api/users?recherche=a%00b"),
+            await client.GetAsync("/api/vols?recherche=a%00b"),
+            await client.GetAsync("/api/bagages?recherche=a%00b"),
+            await client.PostAsJsonAsync("/api/vols", new { numero = "A\0", origine = "SFA", destination = "TUN", departPrevu = depart }),
+            await client.PostAsJsonAsync("/api/bagages", new { volId = vol, nomPassager = "a\0b", poidsKg = 3 }),
+            await client.PostAsJsonAsync("/api/bagages", new { volId = vol, nomPassager = "Passager", poidsKg = 0.0001 }),
+            await client.PatchAsJsonAsync($"/api/bagages/{bagage}/statut", new { statut = "livre", motif = "a\0b" })
+        ];
+        Assert.All(reponses, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
+    }
+
+    [Theory]
+    [InlineData("Password1234")]
+    [InlineData("Motdepasse2026!")]
+    [InlineData("Aéroport-2026")]
+    [InlineData("Agent.Devine-1234")]
+    public async Task Un_mot_de_passe_devinable_est_refuse(string password)
+    {
+        var admin = api.Client(await api.Admin());
+        var reponse = await admin.PostAsJsonAsync("/api/users", new { login = "agent.devine", password, role = Roles.Tri });
+        Assert.Equal(HttpStatusCode.BadRequest, reponse.StatusCode);
+        var agent = await api.Compte(Roles.Tri);
+        if (!password.Contains("Devine"))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"/api/users/{agent.Id}/mot-de-passe", new { password })).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await api.Client(agent.Token).PutAsJsonAsync("/api/auth/mot-de-passe", new { ancien = agent.Password, nouveau = password })).StatusCode);
+        }
+    }
+}

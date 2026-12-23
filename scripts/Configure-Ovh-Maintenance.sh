@@ -83,6 +83,7 @@ cat > /etc/logrotate.d/bagage <<'EOF'
 /var/log/bagage/*.log {
     daily
     rotate 30
+    maxsize 20M
     missingok
     notifempty
     create 600 root root

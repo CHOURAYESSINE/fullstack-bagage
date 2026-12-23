@@ -1,9 +1,10 @@
 """Recette métier réelle sur le déploiement Kubernetes, via le VPN de validation."""
-import datetime,json,pathlib,secrets,ssl,urllib.request,urllib.error,time
+import datetime,json,os,pathlib,secrets,ssl,urllib.request,urllib.error,time
 checks=[]
-ctx=ssl.create_default_context(cafile='/tls/ca.crt')
+ctx=ssl.create_default_context();ctx.load_verify_locations('/tls/ca.crt')
 private='https://10.77.0.1:8443'
-public='https://k3d-bagage-server-0:31443'
+public=os.environ.get('BAGAGE_PUBLIC','https://k3d-bagage-server-0:31443')
+comptes=[]
 def check(name,ok):
     checks.append({'test':name,'resultat':'OK' if ok else 'ECHEC'})
     print(('OK' if ok else 'ECHEC')+' - '+name,flush=True)
@@ -28,7 +29,7 @@ try:
     tokens={}
     for role in ('Superviseur','AgentEnregistrement','AgentTri','Administrateur'):
         account={'login':'recette.'+secrets.token_hex(8),'password':'Aa1!'+secrets.token_hex(20),'role':role}
-        check('Creation compte fictif '+role,req('/api/users',admin,account)[0]==201)
+        status,body=req('/api/users',admin,account);check('Creation compte fictif '+role,status==201);comptes.append(json.loads(body)['id'])
         tokens[role]=login(account)
     supervisor=tokens['Superviseur'];tri=tokens['AgentTri'];agent=tokens['AgentEnregistrement']
     flight={'numero':'RF'+secrets.token_hex(4).upper(),'origine':'SFA','destination':'CDG','departPrevu':(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=2)).isoformat()}
@@ -69,9 +70,11 @@ try:
     print('Attente du renouvellement de la fenetre de limitation avant le test de verrouillage.',flush=True)
     time.sleep(30);time.sleep(30)
     locked={'login':'recette.lock.'+secrets.token_hex(8),'password':'Aa1!'+secrets.token_hex(20),'role':'AgentTri'}
-    check('Compte fictif de verrouillage cree',req('/api/users',admin,locked)[0]==201)
+    status,body=req('/api/users',admin,locked);check('Compte fictif de verrouillage cree',status==201);comptes.append(json.loads(body)['id'])
     for attempt in range(5):check('Echec connexion '+str(attempt+1),req('/api/auth/login',body={'login':locked['login'],'password':'incorrect'})[0]==401)
     check('Verrouillage refuse mot de passe correct',req('/api/auth/login',body=locked)[0]==401)
     check('Limitation debit connexion',any(req('/api/auth/login',body={'login':'absent','password':'incorrect'})[0]==429 for _ in range(12)))
 finally:
+    # Aucun compte de recette ne reste utilisable après les essais.
+    if comptes:print('Comptes de recette desactives : '+str(sum(req('/api/users/'+c,admin,{'actif':False},'PATCH')[0]<300 for c in comptes))+' sur '+str(len(comptes)),flush=True)
     pathlib.Path('/evidence/recette-metier.json').write_text(json.dumps({'dateUtc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'perimetre':'Kubernetes via vrai tunnel WireGuard Docker','checks':checks},indent=2))

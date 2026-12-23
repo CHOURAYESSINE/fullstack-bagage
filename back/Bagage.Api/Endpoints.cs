@@ -13,10 +13,23 @@ public static class Endpoints
 {
     public static bool StrongPassword(string? s) => s is { Length: >= 12 and <= 256 }
         && s.Any(char.IsUpper) && s.Any(char.IsLower) && s.Any(char.IsDigit);
+    // Mots de passe devinables : un mot courant complété par des chiffres, ou l'identifiant lui-même.
+    private static readonly string[] Courants = ["password", "passwd", "motdepasse", "azerty", "azertyuiop", "qwerty", "qwertyuiop",
+        "admin", "administrateur", "administrator", "superviseur", "bienvenue", "welcome", "bonjour", "bagage", "bagages", "aeroport", "airport", "changeme"];
+    public static bool GuessablePassword(string s, string? login)
+    {
+        var lettres = string.Concat(s.Where(char.IsLetter)).ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        lettres = string.Concat(lettres.Where(c => c is >= 'a' and <= 'z'));
+        var nom = login?.Trim() ?? "";
+        return Courants.Contains(lettres) || (nom.Length >= 4 && s.Contains(nom, StringComparison.OrdinalIgnoreCase));
+    }
     private const string PasswordRule = "Mot de passe différent et fort requis : 12 à 256 caractères, avec majuscule, minuscule et chiffre.";
+    private const string PasswordGuess = "Mot de passe trop facile à deviner : évitez un mot courant ou l'identifiant du compte.";
     private const string VolParti = "Des bagages de ce vol sont déjà en vol ou livrés : modification impossible.";
     private static Guid AgentId(ClaimsPrincipal p) => Guid.Parse(p.FindFirstValue("sub")!);
     private static bool ValidPage(int? page) => page is null or (>= 1 and <= 100_000);
+    // Lettres latines sans accent : deux identifiants ne peuvent pas se ressembler à l'œil.
+    private static bool LoginFormat(string? login) => Regex.IsMatch(login?.Trim() ?? "", @"^[A-Za-z0-9][A-Za-z0-9._@-]{0,119}\z");
     private static bool TrackingFormat(string code) => Regex.IsMatch(code, @"^[A-Fa-f0-9]{48}\z");
 
     // Le corps des listes reste un tableau JSON ; le nombre total est donné dans un en-tête.
@@ -96,20 +109,23 @@ public static class Endpoints
             var user = await db.Agents.SingleAsync(x => x.Id == AgentId(principal));
             if (hasher.VerifyHashedPassword(user, user.PasswordHash, r.Ancien) == PasswordVerificationResult.Failed)
                 return Results.BadRequest(new { erreur = "Le mot de passe actuel est incorrect." });
+            if (GuessablePassword(r.Nouveau, user.Login)) return Results.BadRequest(new { erreur = PasswordGuess });
             user.PasswordHash = hasher.HashPassword(user, r.Nouveau);
             user.VersionSession++;
             await db.SaveChangesAsync();
             return Results.NoContent();
         }).RequireAuthorization().RequireRateLimiting("login");
 
-        app.MapPost("/api/users", async (AgentRequest r, BagageDb db, IPasswordHasher<Agent> hasher) =>
+        app.MapPost("/api/users", async (AgentRequest r, ClaimsPrincipal principal, BagageDb db, IPasswordHasher<Agent> hasher, ILogger<BagageDb> log) =>
         {
-            if (string.IsNullOrWhiteSpace(r.Login) || r.Login.Length > 120 || !StrongPassword(r.Password) || !Roles.All.Contains(r.Role))
-                return Results.BadRequest(new { erreur = "Login, mot de passe fort (12 à 256 caractères) et rôle valide requis." });
+            if (!LoginFormat(r.Login) || !StrongPassword(r.Password) || !Roles.All.Contains(r.Role))
+                return Results.BadRequest(new { erreur = "Identifiant (lettres sans accent, chiffres, point, tiret, @), mot de passe fort (12 à 256 caractères) et rôle valide requis." });
+            if (GuessablePassword(r.Password, r.Login)) return Results.BadRequest(new { erreur = PasswordGuess });
             var user = new Agent { Login = r.Login.Trim().ToLowerInvariant(), Role = r.Role };
             user.PasswordHash = hasher.HashPassword(user, r.Password);
             db.Agents.Add(user);
             await db.SaveChangesAsync();
+            log.LogWarning("Compte {CompteId} créé par {AdminId} : rôle {Role}", user.Id, AgentId(principal), user.Role);
             return Results.Created($"/api/users/{user.Id}", new { user.Id, user.Login, user.Role, user.Actif });
         }).RequireAuthorization(p => p.RequireRole(Roles.Admin));
 
@@ -156,6 +172,7 @@ public static class Endpoints
             if (id == AgentId(principal)) return Results.Conflict(new { erreur = "Utilisez la page Mon compte pour changer votre propre mot de passe." });
             var user = await db.Agents.FindAsync(id);
             if (user is null) return Results.NotFound();
+            if (GuessablePassword(r.Password, user.Login)) return Results.BadRequest(new { erreur = PasswordGuess });
             user.PasswordHash = hasher.HashPassword(user, r.Password);
             user.VersionSession++;
             await db.SaveChangesAsync();
@@ -249,7 +266,7 @@ public static class Endpoints
 
         app.MapPost("/api/bagages", async (BagageRequest r, ClaimsPrincipal principal, BagageDb db) =>
         {
-            if (string.IsNullOrWhiteSpace(r.NomPassager) || r.NomPassager.Length > 150 || r.PoidsKg <= 0 || r.PoidsKg > 100)
+            if (string.IsNullOrWhiteSpace(r.NomPassager) || r.NomPassager.Length > 150 || r.PoidsKg < 0.01m || r.PoidsKg > 100)
                 return Results.BadRequest(new { erreur = "Nom du passager et poids entre 0 (exclu) et 100 kg requis." });
             await using var transaction = await db.Database.BeginTransactionAsync();
             // Verrou partagé : le vol ne peut pas être annulé pendant l'enregistrement.

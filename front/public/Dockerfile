@@ -5,6 +5,13 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npx ng build public
 FROM nginxinc/nginx-unprivileged:stable-alpine
+# Correctifs publiés depuis la création de l'image de base. Les modules inutilisés, liés à
+# l'ancienne version de nginx, sont retirés pour permettre sa mise à jour depuis le dépôt Alpine.
+USER root
+RUN apk del $(apk info | grep '^nginx-module-') \
+  && apk upgrade --no-cache \
+  && apk add --no-cache 'nginx>=1.30.9'
+USER 101
 COPY public/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/public/browser /usr/share/nginx/html
 EXPOSE 8080

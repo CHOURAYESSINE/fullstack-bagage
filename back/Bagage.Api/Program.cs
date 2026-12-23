@@ -22,6 +22,8 @@ if (args.Contains("--healthcheck"))
     return;
 }
 var builder = WebApplication.CreateBuilder(args);
+// Les requêtes sont de petits documents JSON : un corps plus grand est refusé (413).
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 64 * 1024);
 var connection = builder.Configuration.GetConnectionString("Bagage")
     ?? throw new InvalidOperationException("Configurer ConnectionStrings__Bagage.");
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "";
@@ -139,6 +141,13 @@ app.Use(async (ctx, next) =>
     {
         ctx.Response.StatusCode = 409;
         await ctx.Response.WriteAsJsonAsync(new { erreur = "Cette valeur existe déjà." });
+    }
+    // Classe 22 : donnée illisible pour PostgreSQL, par exemple un caractère nul. 23514 : contrainte de valeur.
+    catch (Exception ex) when ((ex as PostgresException ?? ex.InnerException as PostgresException)?.SqlState is { } etat
+        && (etat.StartsWith("22") || etat == "23514"))
+    {
+        ctx.Response.StatusCode = 400;
+        await ctx.Response.WriteAsJsonAsync(new { erreur = "Une valeur envoyée est invalide." });
     }
 });
 app.UseRateLimiter();
