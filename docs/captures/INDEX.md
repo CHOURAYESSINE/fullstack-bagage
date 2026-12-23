@@ -111,8 +111,25 @@ Captures directes sans HTML ni retouche, avec empreintes dans le manifeste. Les 
 
 [Captures avec date, heure et machine](ovh-2026-12/README.md). Les captures 22 à 27 concernent la phase 10, les captures 28 à 33 la phase 11, les captures 34 à 36 la phase 12, les captures 37 à 39 la phase 13.
 
-## Phase 13 — Swagger avec .NET 10, 23 décembre 2026
+## Phase 13 — .NET 10 sur le PC, 23 décembre 2026
 
-- phase-13/01-swagger-net10.png : Swagger de l'API dans un environnement de test, avec la description « API .NET 10 et PostgreSQL » et les premières routes. Elle ne montre pas le serveur OVH, où Swagger n'est pas publié.
+Images sans retouche. Swagger : Edge sans fenêtre, piloté par un script, sur `http://127.0.0.1:18080/swagger/index.html`. Fenêtres : Docker Desktop et Terminal Windows. Données fictives, API en .NET 10.0.16 dans son conteneur.
 
-Manipulation : démarrer l'API avec l'option `-Documentation` ([guide de la phase 1](../phases/01-fondations.md)), puis ouvrir `http://127.0.0.1:5080/swagger/index.html`. [Phase 13](../phases/13-mises-a-jour.md).
+| Fichier | Manipulation | Résultat et limite |
+|---|---|---|
+| `phase-13/01-swagger-net10.png` | Ouvrir Swagger | Description « API .NET 10 » et premières routes |
+| `phase-13/02-postgresql-connecte.png` | `GET /health/ready` | HTTP 200, base connectée |
+| `phase-13/03-acces-refuse-401.png` | `GET /api/vols` sans jeton | HTTP 401 ; preuve applicative, pas VPN |
+| `phase-13/04-tracking-public.png` | Suivi du bagage fictif créé par `Test-Phase01.ps1` | HTTP 200, cinq étapes jusqu'à livré, aucune identité |
+| `phase-13/05-docker-desktop.jpg` | Containers, filtre fullstack-bagage, développer | API sur 18080, base sans port publié |
+| `phase-13/06-api-conteneur.png` | `GET /health/live` | HTTP 200, exécution : conteneur |
+| `phase-13/08-reseau-conteneurs.jpg` | Même vue après `Test-Phase03.ps1` | Sept conteneurs ; API, agents et base sans port publié |
+| `phase-13/09-tests-interfaces.jpg` | `npm test` dans le conteneur node:24 | 3 + 18 tests réussis ; la liste des fichiers compilés est masquée |
+
+Il n'y a pas de numéro 07 : l'API tourne seulement en conteneur, ce serait la même image que la 04. Swagger n'est pas publié en production ; pour l'ouvrir sur le PC :
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.documentation.yml up -d --wait api
+```
+
+Ensuite, `docker compose up -d --wait api` le désactive (404 vérifié). [Phase 13](../phases/13-mises-a-jour.md).

@@ -64,6 +64,7 @@ Diagnostic : http://127.0.0.1:18080/health/ready. Les commandes de test sont dan
 ## Démarrage natif historique
 
 Le port 5080 est actuellement réservé par Windows ; privilégier Docker sur 18080 sur ce poste.
+Cette méthode demande aussi le SDK .NET 10. Il n'est pas installé sur ce poste ; Docker n'en a pas besoin.
 
 Dans **PowerShell 7**, depuis ce dossier :
 

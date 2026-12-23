@@ -87,7 +87,50 @@ Ces contrôles ont réussi au premier passage.
 - **Autre site du serveur.** Conteneurs toujours arrêtés, images et volumes intacts.
 - **Trivy.** Nouvelle image de l'API : 0 faille critique, 0 haute, 39 moyennes et 5 faibles ; 0 avec un correctif disponible. L'image précédente avait 1 critique et 11 hautes, sans correctif (phase 12).
 
-Captures : [37](../captures/ovh-2026-12/37-net10-tests.png), [38](../captures/ovh-2026-12/38-mise-a-jour-k3s.png), [39](../captures/ovh-2026-12/39-systeme-apres-redemarrage.png). Les captures 15, 25, 35 et 36 ont été refaites. Swagger avec .NET 10, dans un environnement de test : [phase-13/01](../captures/phase-13/01-swagger-net10.png). Preuve : [phase-13-mises-a-jour.txt](../preuves/phase-13-mises-a-jour.txt).
+Captures : [37](../captures/ovh-2026-12/37-net10-tests.png), [38](../captures/ovh-2026-12/38-mise-a-jour-k3s.png), [39](../captures/ovh-2026-12/39-systeme-apres-redemarrage.png). Les captures 15, 25, 35 et 36 ont été refaites. Preuve : [phase-13-mises-a-jour.txt](../preuves/phase-13-mises-a-jour.txt).
+
+## Enchaînement complet rejoué sur le PC avec .NET 10
+
+Le 23 décembre 2026, de 13:51 à 14:03 UTC, tous les essais du PC ont été relancés avec l'API en .NET 10.0.16, version lue dans le conteneur Docker et dans le pod Kubernetes.
+
+| Essai | Résultat |
+|---|---:|
+| Tests automatiques de l'API | 54 OK, 0 échec |
+| Tests des interfaces Angular | 21 OK, 0 échec |
+| API sous Docker : rôles, statuts, historique, suivi | 39 OK, 0 échec |
+| Conteneurs, persistance, verrouillage et débit | 14 / 2 / 9 OK, 0 échec |
+| Interfaces sous Docker Compose | 33 OK, 0 échec |
+| VPN et séparation réseau sous Docker | 40 OK, 0 échec |
+| Kubernetes : déploiement, VPN et politiques réseau | 52 OK, 0 échec |
+| Recette métier dans Kubernetes | 52 OK, 0 échec |
+| Sauvegarde et restauration | 10 OK, 0 échec |
+| Durcissement des pods et droits de la base | 27 OK, 0 échec |
+
+Aucun de ces essais n'a échoué au premier passage. Commandes, dans PowerShell 7, depuis la racine du projet :
+
+```powershell
+./scripts/Initialize-Docker.ps1
+./scripts/Test-Docker.ps1
+./scripts/Test-Phase01.ps1 -Environment Docker -BaseUrl http://127.0.0.1:18080
+./scripts/Test-DockerPersistence.ps1
+# Attendre une minute : la limite de connexion s'applique aussi aux essais.
+./scripts/Test-Security.ps1 -Environment Docker -BaseUrl http://127.0.0.1:18080
+./scripts/Start-Phase02.ps1
+./scripts/Test-Phase02.ps1
+./scripts/Start-Phase03.ps1
+./scripts/Test-Phase03.ps1
+./scripts/Start-Phase04.ps1
+./scripts/Test-Phase04.ps1
+./scripts/Test-FinalBusiness.ps1
+./scripts/Test-BackupRestore.ps1
+./scripts/Test-FinalInfrastructure.ps1
+```
+
+Ces scripts réécrivent les fichiers de `docs/preuves` des phases 1 à 4. Les originaux ont été remis en place ; les nouveaux résultats sont dans la preuve de la phase 13.
+
+**Le démarrage sans Docker ne fonctionne pas sur ce PC.** Il a seulement le SDK .NET 9, qui ne compile pas .NET 10 (erreur `NETSDK1045`), et Windows réserve le port 5080. Docker contient son propre SDK 10 : c'est la méthode à utiliser. Les tests de l'API ont donc été lancés dans un conteneur `dotnet/sdk:10.0`.
+
+Captures faites sur le PC, dans [captures/phase-13](../captures/INDEX.md) : Swagger, base connectée, accès refusé, suivi public, Docker Desktop, API en conteneur, réseau des conteneurs et tests des interfaces.
 
 ## Problèmes rencontrés
 
@@ -109,7 +152,8 @@ La copie en clair créée par la mise à jour de k3s a été supprimée après l
 - Un seul serveur : chaque mise à jour de k3s ou du noyau coupe le site environ une minute.
 - Les mises à jour de sécurité d'Ubuntu sont automatiques. Celles de k3s, de .NET, de Nginx et de PostgreSQL restent manuelles.
 - PostgreSQL et Docker n'ont pas changé. Le constat 15 de la phase 12 reste à suivre.
-- Le cluster local du PC est resté en k3s v1.35.5.
+- Le cluster local du PC est resté en k3s v1.35.5 : sa mise à jour demande une copie complète, et il restait environ 6 Go libres sur le disque.
+- Le SDK .NET 10 n'est pas installé sur le PC.
 
 ## Prochaine étape
 
