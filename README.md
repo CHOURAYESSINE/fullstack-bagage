@@ -6,6 +6,8 @@ Exécuter les commandes depuis la racine du projet.
 
 ## Mise à jour du 23 décembre 2026
 
+**Phase 12 — Contrôle de sécurité.** Le 23 décembre 2026 : contrôle interne avec un regard extérieur, assisté par un outil d'IA, pas un audit indépendant. 45 attaques et contrôles réussis sur une copie d'essai (11 échecs avant correction), 32 contrôles depuis Internet et 17 dans le serveur. Aucun constat de gravité élevée ; quelques points restent à décider. Voir [la phase 12](docs/phases/12-controle-securite.md).
+
 **Phase 11 — Automatisation.** Le 23 décembre 2026 : sauvegardes copiées chaque jour sur le PC, alerte envoyée par le PC si le site ne répond plus, 9728 bagages enregistrés sans erreur sur une base d'essai du PC, renouvellement du certificat simulé sans coupure, VPN natif Windows validé. Voir [la phase 11](docs/phases/11-automatisation.md).
 
 **Phase 10 — Alertes, charge et reprise.** Le 23 décembre 2026 : les tentatives d'accès hors VPN sont enregistrées et signalées, 50 utilisateurs simultanés en lecture sans échec, données restaurées à l'identique après une perte simulée, service revenu seul en 63 secondes après un redémarrage. Voir [la phase 10](docs/phases/10-alertes-charge-reprise.md).
