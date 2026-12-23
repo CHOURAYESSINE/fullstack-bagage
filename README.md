@@ -2,9 +2,19 @@
 
 Projet de démonstration : application de gestion des bagages et sécurisation de son infrastructure.
 
+## Version finale — 23 décembre 2026
+
+- **Application :** API .NET 10, deux interfaces Angular 22 (passagers et agents) et base PostgreSQL 16.
+- **Rôles :** agent d'enregistrement, agent de tri, superviseur et administrateur. Le passager suit son bagage sans compte, par code ou QR code.
+- **Infrastructure :** Kubernetes (k3s) sur un serveur OVH. Le suivi public est en HTTPS ; l'interface des agents n'est accessible que par le VPN WireGuard. PostgreSQL n'est pas exposé sur Internet.
+- **Exploitation :** sauvegardes chiffrées, supervision, alertes et tests automatiques sur GitHub Actions.
+- **Limites :** un seul serveur, donc pas de haute disponibilité. La sécurité a fait l'objet d'un contrôle interne, pas d'un audit indépendant.
+
+Pour commencer : [rapport technique](docs/RAPPORT-PROJET.md) · [avancement](docs/AVANCEMENT.md) · [captures réelles](docs/captures/ovh-2026-12/README.md) · [dernière phase](docs/phases/13-mises-a-jour.md).
+
 Exécuter les commandes depuis la racine du projet.
 
-## Mise à jour du 23 décembre 2026
+## Phases de décembre 2026
 
 **Phase 12 — Contrôle de sécurité.** Le 23 décembre 2026 : contrôle interne avec un regard extérieur, assisté par un outil d'IA, pas un audit indépendant. 45 attaques et contrôles réussis sur une copie d'essai (11 échecs avant correction), 32 contrôles depuis Internet et 17 dans le serveur. Aucun constat de gravité élevée. Chaque visiteur a maintenant sa propre limite de débit. Voir [la phase 12](docs/phases/12-controle-securite.md).
 
@@ -16,11 +26,13 @@ Exécuter les commandes depuis la racine du projet.
 
 **Phase 9 — Nouveau serveur OVH.** La version finale est installée le 23 décembre 2026 sur `vps-4143f12d.vps.ovh.ca` : 133 contrôles réussis et 3 échecs de réglage du serveur, corrigés ensuite (infrastructure : 26 sur 26), avec 22 captures réelles. Ce serveur remplace celui de la phase 5, qui n'est plus en ligne. Voir [la phase 9](docs/phases/09-ovh-decembre.md).
 
-**Phase 7 — Correction des limites.** Gestion complète des comptes et des vols, recherche, reçu avec QR code, limitation par client, sauvegardes chiffrées, supervision et tests automatiques. Résultats : [guide de la phase 7](docs/phases/07-corrections-finales.md). La [phase 8](docs/phases/08-validation-finale.md) ajoute la réaffectation des bagages d'un vol annulé, les tests Angular et les validations Docker, VPN et Kubernetes de cette version. Le VPS OVH décrit ci-dessous n'est plus en ligne.
+**Phase 7 — Correction des limites.** Gestion complète des comptes et des vols, recherche, reçu avec QR code, limitation par client, sauvegardes chiffrées, supervision et tests automatiques. Résultats : [guide de la phase 7](docs/phases/07-corrections-finales.md). La [phase 8](docs/phases/08-validation-finale.md) ajoute la réaffectation des bagages d'un vol annulé, les tests Angular et les validations Docker, VPN et Kubernetes de cette version.
 
-## État au 2 octobre 2026
+## État au 2 octobre 2026 (historique)
 
-**Phase 5 — Hébergement OVH validé pour la soutenance.** WireGuard Internet direct, recette métier, ports sensibles, restauration et reprise après redémarrage vérifiés. **174 contrôles OVH réussis**, en plus des 281 du laboratoire, et **38 captures réelles** au total. Voir [le guide OVH et les accès privés](docs/phases/05-ovh-soutenance.md) et [l’avancement](docs/AVANCEMENT.md). L'abonnement doit rester actif ; aucune résiliation ou modification du renouvellement n'a été effectuée.
+Le serveur OVH décrit dans cette section n'est plus en ligne ; la phase 9 décrit le serveur actuel.
+
+**Phase 5 — Hébergement OVH validé pour la soutenance.** WireGuard Internet direct, recette métier, ports sensibles, restauration et reprise après redémarrage vérifiés. **174 contrôles OVH réussis**, en plus des 281 du laboratoire, et **38 captures réelles** au total. Voir [le guide OVH et les accès privés](docs/phases/05-ovh-soutenance.md) et [l’avancement](docs/AVANCEMENT.md).
 
 La phase 1 est validée en natif et sous Docker : 39 tests fonctionnels, 9 tests de sécurité, 14 contrôles Docker et 2 contrôles de persistance réussis. Les preuves et captures réelles sont conservées dans `docs/`.
 La phase 2 Angular est également validée : 33 contrôles d'intégration et 21 vérifications dans le navigateur. La phase 3 est validée dans le laboratoire Docker : WireGuard, firewall et TLS, avec 40 contrôles réussis et trois captures réelles. La phase 4 Kubernetes est validée en laboratoire k3s avec 59 contrôles réussis. Le rapport technique est disponible dans docs/RAPPORT-PROJET.md.
