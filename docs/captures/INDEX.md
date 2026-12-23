@@ -110,3 +110,9 @@ Captures directes sans HTML ni retouche, avec empreintes dans le manifeste. Les 
 ## Phase 9 — nouveau serveur OVH, 23 décembre 2026
 
 [Captures avec date, heure et machine](ovh-2026-12/README.md). Les captures 22 à 27 concernent la phase 10, les captures 28 à 33 la phase 11, les captures 34 à 36 la phase 12, les captures 37 à 39 la phase 13.
+
+## Phase 13 — Swagger avec .NET 10, 23 décembre 2026
+
+- phase-13/01-swagger-net10.png : Swagger de l'API dans un environnement de test, avec la description « API .NET 10 et PostgreSQL » et les premières routes. Elle ne montre pas le serveur OVH, où Swagger n'est pas publié.
+
+Manipulation : démarrer l'API avec l'option `-Documentation` ([guide de la phase 1](../phases/01-fondations.md)), puis ouvrir `http://127.0.0.1:5080/swagger/index.html`. [Phase 13](../phases/13-mises-a-jour.md).

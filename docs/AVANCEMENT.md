@@ -36,7 +36,7 @@ La phase 4 et ses compléments totalisent **281 contrôles et observations réus
 
 **Phase 12 — Contrôle de sécurité.** Le 23 décembre 2026 : contrôle interne avec un regard extérieur, assisté par un outil d'IA, pas un audit indépendant. 45 attaques et contrôles réussis sur une copie d'essai (11 échecs avant correction), 32 contrôles depuis Internet et 17 dans le serveur. Aucun constat de gravité élevée. Chaque visiteur a maintenant sa propre limite de débit. Voir [la phase 12](phases/12-controle-securite.md).
 
-**Phase 13 — Mises à jour.** Le 23 décembre 2026 : API en .NET 10, car .NET 8 n'est plus maintenu, k3s v1.35.12, 79 paquets et noyau à jour, avec un seul redémarrage. Données inchangées et tous les contrôles rejoués sans échec. Voir [la phase 13](phases/13-mises-a-jour.md).
+**Phase 13 — Mises à jour.** Le 23 décembre 2026 : API en .NET 10, k3s v1.35.12, 79 paquets et noyau à jour, avec un seul redémarrage. Données inchangées et tous les contrôles rejoués sans échec. Voir [la phase 13](phases/13-mises-a-jour.md).
 
 ## Exigences du cahier des charges
 

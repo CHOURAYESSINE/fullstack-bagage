@@ -6,7 +6,7 @@ Date : 23 décembre 2026. Serveur : `vps-4143f12d.vps.ovh.ca`. Heures en UTC, sa
 
 Corriger les trois constats laissés ouverts par la [phase 12](12-controle-securite.md) : .NET 8 plus maintenu, k3s en retard et 79 paquets du système en attente. Le tout avec un seul redémarrage et sans perdre de données.
 
-Le cahier des charges demande .NET 8. Le passage à .NET 10 est un écart voulu : .NET 8 ne reçoit plus de correctifs depuis le 10 novembre 2026.
+Le sujet demande .NET sans imposer de version. .NET 10 est maintenu jusqu'en novembre 2028 ; .NET 8 ne reçoit plus de correctifs depuis le 10 novembre 2026.
 
 ## Versions
 
@@ -87,7 +87,7 @@ Ces contrôles ont réussi au premier passage.
 - **Autre site du serveur.** Conteneurs toujours arrêtés, images et volumes intacts.
 - **Trivy.** Nouvelle image de l'API : 0 faille critique, 0 haute, 39 moyennes et 5 faibles ; 0 avec un correctif disponible. L'image précédente avait 1 critique et 11 hautes, sans correctif (phase 12).
 
-Captures : [37](../captures/ovh-2026-12/37-net10-tests.png), [38](../captures/ovh-2026-12/38-mise-a-jour-k3s.png), [39](../captures/ovh-2026-12/39-systeme-apres-redemarrage.png). Les captures 15, 25, 35 et 36 ont été refaites. Preuve : [phase-13-mises-a-jour.txt](../preuves/phase-13-mises-a-jour.txt).
+Captures : [37](../captures/ovh-2026-12/37-net10-tests.png), [38](../captures/ovh-2026-12/38-mise-a-jour-k3s.png), [39](../captures/ovh-2026-12/39-systeme-apres-redemarrage.png). Les captures 15, 25, 35 et 36 ont été refaites. Swagger avec .NET 10, dans un environnement de test : [phase-13/01](../captures/phase-13/01-swagger-net10.png). Preuve : [phase-13-mises-a-jour.txt](../preuves/phase-13-mises-a-jour.txt).
 
 ## Problèmes rencontrés
 

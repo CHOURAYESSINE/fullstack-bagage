@@ -23,7 +23,7 @@ traçabilité.
 
 | Composant       | Technologie                          |
 |-----------------|---------------------------------------|
-| Backend         | .NET 8 (ASP.NET Core Web API)         |
+| Backend         | .NET 10 (ASP.NET Core Web API)        |
 | Frontend        | Angular (dernière version stable)     |
 | Base de données | PostgreSQL                            |
 | Authentification| JWT (ASP.NET Core Identity ou custom) |
@@ -62,7 +62,7 @@ enregistré → trié → chargé → en_vol → livré
 
 ## 5. Exigences fonctionnelles
 
-### 5.1 API Backend (.NET 8)
+### 5.1 API Backend (.NET 10)
 
 - `POST /api/auth/login` — authentification, retourne un JWT contenant le rôle
 - `GET /api/track/{trackingId}` — **public**, lecture seule, aucune donnée
@@ -120,7 +120,7 @@ Tables principales : `users`, `roles`, `vols`, `bagages`, `historique_statuts`.
                                 │
           ┌─────────────────────┼─────────────────────┐
           │                     │                       │
-  Frontend admin (Angular)  API (.NET 8)         PostgreSQL
+  Frontend admin (Angular)  API (.NET 10)        PostgreSQL
   (agents/superviseur)      (bagages, vols)      (jamais exposée)
 ```
 
@@ -153,7 +153,7 @@ Principes à respecter :
 
 **Semaine 1 — Fondations**
 - Modélisation base de données PostgreSQL
-- API .NET 8 : authentification JWT, gestion des rôles, endpoints vols/bagages
+- API .NET 10 : authentification JWT, gestion des rôles, endpoints vols/bagages
 - Dockerfile + docker-compose pour dev local
 
 **Semaine 2 — Frontend et intégration**
