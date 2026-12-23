@@ -12,6 +12,7 @@ Réduire les limites de la phase 10 sans matériel supplémentaire : copie autom
 - `scripts/Surveiller-Depuis-PC.ps1` : vérifie le site ; alerte ntfy après deux échecs de suite, puis message de rétablissement.
 - `scripts/Installer-Taches-PC.ps1` : installe ou retire les deux tâches planifiées.
 - `scripts/Test-Charge-Ecritures.py` : charge en écriture sur une base jetable.
+- `.github/workflows/ci.yml` : tests automatiques sur GitHub, à chaque envoi.
 - `infra/kubernetes/render.py` : remplacement progressif du proxy public.
 
 ## Commandes
@@ -44,7 +45,7 @@ Les copies et les journaux sont dans `work/sauvegardes-pc` et `work/surveillance
 
 **Copie automatique.** Chaque jour à 09:00, ou dès que possible si le PC était éteint. La vraie tâche planifiée a copié une nouvelle sauvegarde ; un second passage ne crée pas de doublon ; avec un faux serveur, elle échoue sans toucher aux copies.
 
-**Alerte depuis le PC.** Toutes les cinq minutes. Site arrêté 37 secondes : une seule alerte, puis le rétablissement. Les passages ont été déclenchés à la main, sans attendre cinq minutes. Si le PC n'a pas Internet, rien n'est conclu.
+**Alerte depuis le PC.** Toutes les cinq minutes. Site arrêté 37 secondes : une seule alerte, puis le rétablissement. Les passages ont été déclenchés à la main, sans attendre cinq minutes. Si le PC n'a pas Internet, rien n'est conclu. Pendant l'essai de la capture 29, la supervision du serveur a aussi envoyé son alerte.
 
 **Charge en écriture**, 15 secondes par palier, lectures et enregistrements mélangés :
 
@@ -59,6 +60,10 @@ Les copies et les journaux sont dans `work/sauvegardes-pc` et `work/surveillance
 **Certificat.** La simulation réussit et le crochet recharge le certificat dans Kubernetes. Le vrai certificat n'a pas changé ; il est valable jusqu'au 22 mars 2027. Site en ligne pendant tout l'essai : 126 requêtes, 0 échec.
 
 **WireGuard sous Windows.** Avec l'application officielle et un pair réservé au PC : interface agents, connexion et lecture protégée fonctionnent. Tunnel coupé, le même jeton encore valable n'obtient aucune réponse ; tunnel rétabli, il est accepté.
+
+**Tests sur GitHub.** Branche `claude/project-thread-po929d`, sans changer `main`. Les trois tâches réussissent au premier envoi : API, interfaces et infrastructure. GitHub signale trois avertissements sur la version de Node.js utilisée par ses propres actions, sans effet sur les tests. [Première exécution](https://github.com/CHOURAYESSINE/fullstack-bagage/actions/runs/51228284783).
+
+**Tâches du PC.** Retrait et réinstallation testés ; elles restent installées.
 
 Preuve : [phase-11-automatisation.txt](../preuves/phase-11-automatisation.txt). Captures 28 à 33 : [ovh-2026-12](../captures/ovh-2026-12/README.md).
 

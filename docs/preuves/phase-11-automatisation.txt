@@ -115,3 +115,44 @@ OK - Site public toujours joignable : 200
 3. Tunnel rétabli
 OK - Même jeton accepté de nouveau : 200
 Bilan : 9 OK, 0 ECHEC
+
+== Retrait puis réinstallation des tâches du PC (heure du PC, UTC+1)
+avant
+Bagage-Copie-Sauvegardes Ready dernier=12/23/2026 03:16:18 code=0 prochain=12/23/2026 09:00:00 niveau=Limited
+Bagage-Surveillance-PC Ready dernier=12/23/2026 03:26:20 code=0 prochain=12/23/2026 03:31:19 niveau=Limited
+Retirée : Bagage-Copie-Sauvegardes
+Retirée : Bagage-Surveillance-PC
+reste : 0
+Absente : Bagage-Copie-Sauvegardes
+Absente : Bagage-Surveillance-PC
+Installée : Bagage-Copie-Sauvegardes
+Installée : Bagage-Surveillance-PC
+Bagage-Copie-Sauvegardes Ready dernier=11/30/1999 00:00:00 code=267011 prochain=12/23/2026 09:00:00 niveau=Limited
+Bagage-Surveillance-PC Ready dernier=11/30/1999 00:00:00 code=267011 prochain=12/23/2026 03:31:10 niveau=Limited
+
+Code 267011 : tâche pas encore lancée depuis son installation.
+
+== Alerte du serveur pendant l'essai de 03:24
+02:25:06 UTC : la supervision du serveur a vu le même arrêt et envoyé sa propre alerte, puis le rétablissement à 02:30:07 UTC.
+
+== Tests automatiques sur GitHub, lus par l'API publique
+Vérification no 1, commit fc22970, 2026-12-23T02:27:54Z : completed success
+https://github.com/CHOURAYESSINE/fullstack-bagage/actions/runs/51228284783
+OK - infrastructure
+   OK - Run actions/checkout@v4
+   OK - Syntaxe des scripts Bash
+   OK - Manifests Kubernetes à jour
+OK - api
+   OK - Run actions/checkout@v4
+   OK - Run actions/setup-dotnet@v4
+   OK - Run dotnet restore FullstackBagage.sln
+   OK - Paquets vulnérables
+   OK - Run dotnet build FullstackBagage.sln --no-restore -warnaserror
+   OK - Run dotnet test FullstackBagage.sln --no-build
+OK - interfaces
+   OK - Run actions/checkout@v4
+   OK - Run actions/setup-node@v4
+   OK - Run npm ci
+   OK - Run npm audit --omit=dev --audit-level=high
+   OK - Run npm test
+   OK - Run npm run build

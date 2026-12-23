@@ -35,6 +35,7 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 | [29](29-alerte-depuis-pc.png) | Alerte envoyée par le PC, site arrêté puis rétabli | 23/12/2026 03:24:44 | Terminal, PC Windows 11 |
 | [30](30-charge-ecriture.png) | Charge en écriture sur une base jetable du PC | 23/12/2026 03:16:36 | Terminal, PC Windows 11 |
 | [31](31-renouvellement-certificat-simule.png) | Renouvellement simulé du certificat | 23/12/2026 03:23:19 | Terminal, PC Windows 11 |
+| [32](32-tests-github.png) | Tests automatiques réussis sur GitHub | 23/12/2026 03:30:02 | Edge, PC Windows 11 |
 | [33](33-wireguard-windows-natif.png) | WireGuard natif : tunnel activé, coupé, rétabli | 23/12/2026 03:20:12 | Terminal, PC Windows 11 |
 | `27-alertes-ntfy-telephone.png` | Capture du téléphone prise par l'auteur le 23/12 à 03:04, recadrée pour retirer le nom secret du sujet. | | |
 
@@ -47,6 +48,7 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 - **22** : le script masque les adresses IP. C'est le second passage ; le premier avait trois échecs, expliqués dans la [phase 10](../../phases/10-alertes-charge-reprise.md).
 - **26** : les durées ont été relevées pendant le redémarrage de 02:55:36 ; les contrôles sont faits au moment de la capture.
 - **28 et 31** : dernier passage ; les échecs précédents sont expliqués dans la [phase 11](../../phases/11-automatisation.md).
+- **32** : page publique du dépôt, ouverte sans connexion à GitHub.
 - **33** : essai fait de 03:13 à 03:15. Sa fenêtre était réduite au moment de la photo ; la capture réaffiche le journal enregistré pendant l'essai.
 
 Passagers, vols et comptes fictifs. Aucune retouche, aucun mot de passe, jeton ou clé visible. Les captures d'octobre restent dans leurs dossiers.
