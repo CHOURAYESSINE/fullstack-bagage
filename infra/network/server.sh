@@ -3,7 +3,8 @@ set -eu
 ip link add wg0 type wireguard
 wg setconf wg0 /wireguard/server.conf
 ip address add 10.77.0.1/24 dev wg0
-ip link set mtu 1420 up dev wg0
+# Le réseau des pods a un MTU de 1450 : 1380 évite la fragmentation des paquets du tunnel.
+ip link set mtu 1380 up dev wg0
 iptables -P INPUT DROP
 iptables -P FORWARD DROP
 iptables -P OUTPUT ACCEPT

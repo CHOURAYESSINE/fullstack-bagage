@@ -38,11 +38,14 @@ k -n bagage rollout status statefulset/db --timeout=180s
 k -n bagage delete job migrate --ignore-not-found
 apply infra/kubernetes/20-migrate.json
 k -n bagage wait --for=condition=complete job/migrate --timeout=180s
-k -n bagage exec db-0 -- psql -U bagage_owner -d bagage -v ON_ERROR_STOP=1 -f /setup/permissions.sql
+# Le fichier monté dans un pod déjà démarré garde son ancien contenu : les droits à jour sont transmis directement.
+k -n bagage exec -i db-0 -- psql -U bagage_owner -d bagage -v ON_ERROR_STOP=1 < database/002_runtime_permissions.sql
 if [ "$(k -n bagage exec db-0 -- psql -U bagage_owner -d bagage -tAc 'SELECT COUNT(*) FROM users')" = 0 ]; then
  apply infra/kubernetes/20-bootstrap.json
  k -n bagage wait --for=condition=complete job/bootstrap --timeout=120s
 fi
 apply infra/kubernetes/30-applications.json
+# Même étiquette d'image qu'avant : le redémarrage charge la nouvelle version.
+k -n bagage rollout restart deployment/api deployment/public deployment/agents
 for name in api public agents; do k -n bagage rollout status deployment/$name --timeout=180s; done
 echo 'OVH : applications prêtes ; HTTPS public et WireGuard déployés. Validation externe à effectuer.'

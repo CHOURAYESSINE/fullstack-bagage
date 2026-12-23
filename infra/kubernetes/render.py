@@ -19,17 +19,21 @@ def secret_env(name): return [dict(secretRef=dict(name=name))]
 def hardened(uid): return dict(runAsNonRoot=True,runAsUser=uid,runAsGroup=uid,allowPrivilegeEscalation=False,readOnlyRootFilesystem=True,capabilities=dict(drop=['ALL']))
 def container(name,image,uid,**extra):
     return dict(name=name,image=image,imagePullPolicy='IfNotPresent',securityContext=hardened(uid),resources=dict(requests=dict(cpu='50m',memory='64Mi'),limits=dict(cpu='1000m',memory='512Mi')),**extra)
+# Public : le nouveau pod est prêt avant l'arrêt de l'ancien, le renouvellement du certificat ne coupe pas le site.
+progressif=dict(type='RollingUpdate',rollingUpdate=dict(maxSurge=1,maxUnavailable=0))
 def deployment(name, containers, volumes, **extra):
-    return obj('Deployment',name,spec=dict(replicas=1, strategy=dict(type='Recreate'),selector=dict(matchLabels=dict(app=name)),template=dict(metadata=dict(labels=dict(app=name)),spec=dict(automountServiceAccountToken=False,securityContext=dict(seccompProfile=dict(type='RuntimeDefault')),containers=containers,volumes=volumes,**extra))))
+    return obj('Deployment',name,spec=dict(replicas=1, strategy=progressif if name=='public' else dict(type='Recreate'),selector=dict(matchLabels=dict(app=name)),template=dict(metadata=dict(labels=dict(app=name)),spec=dict(automountServiceAccountToken=False,securityContext=dict(seccompProfile=dict(type='RuntimeDefault')),containers=containers,volumes=volumes,**extra))))
 def service(name, app, port, target=None, node=None, protocol='TCP'):
     p=dict(name=protocol.lower(),port=port,targetPort=target or port,protocol=protocol)
     if node: p['nodePort']=node
-    return obj('Service',name,spec=dict(type='NodePort' if node else 'ClusterIP',selector=dict(app=app),ports=[p]))
+    # Local : conserve l'adresse source des visiteurs, nécessaire à la limitation par client.
+    policy=dict(externalTrafficPolicy='Local') if node else {}
+    return obj('Service',name,spec=dict(type='NodePort' if node else 'ClusterIP',selector=dict(app=app),ports=[p],**policy))
 def probe(command): return dict(exec=dict(command=command),initialDelaySeconds=5,periodSeconds=10,timeoutSeconds=4,failureThreshold=12)
 
 server = read('infra/network/server.sh').split("echo 'WireGuard")[0]
 public = read('infra/network/public-tls.conf').replace('localhost:14443','localhost:15443')
-configs = [cm('db-init',{'010-app-role.sh':read('database/docker-init.sh'),'permissions.sql':read('database/002_runtime_permissions.sql')}),cm('public-nginx',{'default.conf':public}),cm('agents-nginx',{'default.conf':read('infra/network/agents-tls.conf'),'segment.json':read('infra/network/segment-vpn.json')}),cm('vpn-init',{'setup.sh':server})]
+configs = [cm('db-init',{'010-app-role.sh':read('database/docker-init.sh'),'permissions.sql':read('database/002_runtime_permissions.sql')}),cm('public-nginx',{'default.conf':public}),cm('agents-nginx',{'default.conf':read('infra/network/agents-tls.conf'),'segment.json':read('infra/network/segment-vpn.json').replace('localhost:14443','localhost:15443')}),cm('vpn-init',{'setup.sh':server})]
 namespace=dict(apiVersion='v1',kind='Namespace',metadata=dict(name=ns,labels={'project':'fullstack-bagage'}))
 write('00-config.json',[namespace]+configs)
 
@@ -38,15 +42,19 @@ database=obj('StatefulSet','db',spec=dict(serviceName='db',replicas=1,selector=d
 write('10-database.json',[service('db','db',5432),database])
 for name, arg in [('migrate','--migrate'),('bootstrap','--bootstrap-admin')]:
     c=container(name,'fullstack-bagage-api:phase04',1654,args=[arg],envFrom=secret_env('migration-secret'),volumeMounts=[mount('tmp','/tmp')])
-    write('20-'+name+'.json',[obj('Job',name,spec=dict(backoffLimit=0,template=dict(metadata=dict(labels=dict(app=name)),spec=dict(restartPolicy='Never',automountServiceAccountToken=False,securityContext=dict(seccompProfile=dict(type='RuntimeDefault')),containers=[c],volumes=[volume('tmp','emptyDir',{})]))))])
+    # Un nouveau pod peut être filtré quelques instants, avant l'application des NetworkPolicy : nouvelle tentative.
+    write('20-'+name+'.json',[obj('Job',name,spec=dict(backoffLimit=4,template=dict(metadata=dict(labels=dict(app=name)),spec=dict(restartPolicy='Never',automountServiceAccountToken=False,securityContext=dict(seccompProfile=dict(type='RuntimeDefault')),containers=[c],volumes=[volume('tmp','emptyDir',{})]))))])
 
-api=container('api','fullstack-bagage-api:phase04',1654,envFrom=secret_env('api-secret'),env=[dict(name='ASPNETCORE_ENVIRONMENT',value='Production'),dict(name='ASPNETCORE_HTTP_PORTS',value='8080')],volumeMounts=[mount('tmp','/tmp')],readinessProbe=dict(httpGet=dict(path='/health/ready',port=8080),periodSeconds=5),livenessProbe=dict(httpGet=dict(path='/health/live',port=8080),periodSeconds=15,initialDelaySeconds=20))
+# Réseau des pods k3s par défaut ; la NetworkPolicy limite déjà l'accès à l'API aux deux proxys.
+api=container('api','fullstack-bagage-api:phase04',1654,envFrom=secret_env('api-secret'),env=[dict(name='ASPNETCORE_ENVIRONMENT',value='Production'),dict(name='ASPNETCORE_HTTP_PORTS',value='8080'),dict(name='Proxies__Connus',value='10.42.0.0/16')],volumeMounts=[mount('tmp','/tmp')],readinessProbe=dict(httpGet=dict(path='/health/ready',port=8080),periodSeconds=5),livenessProbe=dict(httpGet=dict(path='/health/live',port=8080),periodSeconds=15,initialDelaySeconds=20))
 items=[service('api','api',8080),deployment('api',[api],[volume('tmp','emptyDir',{})])]
 for name in ('public','agents'):
     vols=[volume('tmp','emptyDir',{}),volume('config','configMap',dict(name=name+'-nginx')),volume('tls','secret',dict(secretName=name+'-tls',defaultMode=288))]
     mounts=[mount('tmp','/tmp'),mount('config','/etc/nginx/conf.d/default.conf','default.conf'),mount('tls','/tls')]
     if name=='agents': mounts.append(mount('config','/usr/share/nginx/html/segment.json','segment.json'))
     c=container(name,'fullstack-bagage-'+name+':latest',101,volumeMounts=mounts,readinessProbe=probe(['wget','-q','-O','/dev/null','http://127.0.0.1:8080/healthz']))
+    # L'ancien pod répond encore 5 secondes, le temps que le trafic passe au nouveau.
+    if name=='public': c['lifecycle']=dict(preStop=dict(exec=dict(command=['sleep','5'])))
     extra={}
     if name=='agents':
         vols += [volume('wg','secret',dict(secretName='wireguard-server',defaultMode=256)),volume('setup','configMap',dict(name='vpn-init',defaultMode=365))]

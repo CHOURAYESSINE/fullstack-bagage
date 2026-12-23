@@ -34,7 +34,7 @@ PrivateKey = $(cat windows.key)
 Address = 10.77.0.3/32
 [Peer]
 PublicKey = $(cat server.pub)
-Endpoint = 127.0.0.1:51820
+Endpoint = 127.0.0.1:21820
 AllowedIPs = 10.77.0.1/32
 PersistentKeepalive = 25
 EOF

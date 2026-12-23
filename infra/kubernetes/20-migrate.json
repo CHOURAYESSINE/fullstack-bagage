@@ -10,7 +10,7 @@
         "namespace": "bagage"
       },
       "spec": {
-        "backoffLimit": 0,
+        "backoffLimit": 4,
         "template": {
           "metadata": {
             "labels": {

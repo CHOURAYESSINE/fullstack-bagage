@@ -42,7 +42,7 @@ $s=Get-Content "$private/credentials.json" -Raw | ConvertFrom-Json
 @("ConnectionStrings__Bagage=Host=db;Database=bagage;Username=bagage_app;Password=$($s.app)","Jwt__Key=$($s.jwt)") | Set-Content "$private/api.env"
 @("ConnectionStrings__Bagage=Host=db;Database=bagage;Username=bagage_owner;Password=$($s.owner)","Jwt__Key=$($s.jwt)","Bootstrap__Login=$($s.login)","Bootstrap__Password=$($s.password)") | Set-Content "$private/migration.env"
 $init=Get-Content infra/network/init-secrets.sh -Raw
-$init=$init.Replace('DNS:localhost,IP:127.0.0.1,IP:172.26.41.3','DNS:localhost,DNS:public,DNS:public.bagage.svc,DNS:k3d-bagage-server-0,IP:127.0.0.1').Replace('Endpoint = 172.26.41.2:51820','Endpoint = k3d-bagage-server-0:31820').Replace('Endpoint = 127.0.0.1:51820','Endpoint = 127.0.0.1:52820')
+$init=$init.Replace('DNS:localhost,IP:127.0.0.1,IP:172.26.41.3','DNS:localhost,DNS:public,DNS:public.bagage.svc,DNS:k3d-bagage-server-0,IP:127.0.0.1').Replace('Endpoint = 172.26.41.2:51820','Endpoint = k3d-bagage-server-0:31820').Replace('Endpoint = 127.0.0.1:21820','Endpoint = 127.0.0.1:52820')
 [IO.File]::WriteAllText("$private/init-secrets.sh",$init.Replace("`r`n","`n"))
 docker --context $DockerContext run --rm --mount "type=bind,source=$private,target=/secrets" fullstack-bagage-network-tools sh /secrets/init-secrets.sh
 Assert-Command 'Initialisation WireGuard/TLS impossible.'
@@ -70,7 +70,8 @@ Assert-Command 'Remplacement du Job de migration impossible.'
 kubectl @kc apply -f infra/kubernetes/20-migrate.json
 kubectl @kc -n bagage wait --for=condition=complete job/migrate --timeout=120s
 Assert-Command 'Migration impossible.'
-kubectl @kc -n bagage exec db-0 -- psql -U bagage_owner -d bagage -v ON_ERROR_STOP=1 -f /setup/permissions.sql
+# Le fichier monté dans un pod déjà démarré garde son ancien contenu : les droits à jour sont transmis directement.
+Get-Content database/002_runtime_permissions.sql -Raw | kubectl @kc -n bagage exec -i db-0 -- psql -U bagage_owner -d bagage -v ON_ERROR_STOP=1
 Assert-Command 'Permissions PostgreSQL impossibles.'
 $admin=kubectl @kc -n bagage exec db-0 -- psql -U bagage_owner -d bagage -tAc 'SELECT 1 FROM users WHERE "Role"=''Administrateur'' LIMIT 1'
 Assert-Command 'Lecture administrateur impossible.'
@@ -81,6 +82,9 @@ if($admin -ne '1'){
 }
 kubectl @kc apply -f infra/kubernetes/30-applications.json
 Assert-Command 'Déploiement applicatif impossible.'
+# Même étiquette d'image qu'avant : sans redémarrage, un cluster existant garderait l'ancienne version.
+kubectl @kc -n bagage rollout restart deployment/api deployment/public deployment/agents
+Assert-Command 'Redémarrage applicatif impossible.'
 foreach($name in @('api','agents','public')){
     kubectl @kc -n bagage rollout status deployment/$name --timeout=180s
     Assert-Command "Service $name non prêt."

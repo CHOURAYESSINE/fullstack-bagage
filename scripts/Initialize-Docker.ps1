@@ -14,7 +14,7 @@ docker --context $DockerContext compose up -d --wait --wait-timeout 120 db
 if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL Docker indisponible.' }
 docker --context $DockerContext compose --profile tools run --build --rm migrate
 if ($LASTEXITCODE -ne 0) { throw 'Migration Docker impossible.' }
-docker --context $DockerContext compose exec -T db psql -U bagage_owner -d bagage -v ON_ERROR_STOP=1 -f /setup/permissions.sql
+Get-Content database/002_runtime_permissions.sql -Raw | docker --context $DockerContext compose exec -T db psql -U bagage_owner -d bagage -v ON_ERROR_STOP=1
 if ($LASTEXITCODE -ne 0) { throw 'Permissions Docker impossibles.' }
 $admin = docker --context $DockerContext compose exec -T db psql -U bagage_owner -d bagage -tAc 'SELECT 1 FROM users WHERE "Role"=''Administrateur'' LIMIT 1'
 if ($LASTEXITCODE -ne 0) { throw 'Lecture administrateur impossible.' }

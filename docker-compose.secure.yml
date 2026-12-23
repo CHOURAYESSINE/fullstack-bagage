@@ -2,6 +2,9 @@
 services:
   api:
     ports: !reset []
+    environment:
+      # Seuls le serveur VPN (proxy agents) et le proxy public peuvent transmettre l'adresse du client.
+      Proxies__Connus: 172.26.42.2,172.26.43.2
     networks: !override
       private_api: {ipv4_address: 172.26.42.10}
       public_api: {ipv4_address: 172.26.43.10}
@@ -30,7 +33,8 @@ services:
     build: ./infra/network
     image: fullstack-bagage-network-tools
     command: [/lab/server.sh]
-    ports: ['127.0.0.1:51820:51820/udp']
+    # Windows réserve parfois des ports à partir de 49152 : 21820 sur l'hôte, 51820 reste le port interne.
+    ports: ['127.0.0.1:21820:51820/udp']
     networks:
       edge: {ipv4_address: 172.26.41.2}
       private_api: {ipv4_address: 172.26.42.2}
