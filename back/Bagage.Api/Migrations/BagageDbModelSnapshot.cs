@@ -34,9 +34,6 @@ namespace Bagage.Api.Migrations
                     b.Property<DateTimeOffset>("CreeLe")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("EchecsConnexion")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Login")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -51,14 +48,14 @@ namespace Bagage.Api.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
-                    b.Property<DateTimeOffset?>("VerrouilleJusqua")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.Property<int>("VersionSession")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -191,11 +188,40 @@ namespace Bagage.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bagage.Api.TentativeConnexion", b =>
+                {
+                    b.Property<string>("Login")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Adresse")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("DernierEchec")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Echecs")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("VerrouilleJusqua")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Login", "Adresse");
+
+                    b.HasIndex("DernierEchec");
+
+                    b.ToTable("tentatives_connexion", (string)null);
+                });
+
             modelBuilder.Entity("Bagage.Api.Vol", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("Annule")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset>("DepartPrevu")
                         .HasColumnType("timestamp with time zone");
@@ -215,7 +241,15 @@ namespace Bagage.Api.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("DepartPrevu");
 
                     b.HasIndex("Numero", "DepartPrevu")
                         .IsUnique();

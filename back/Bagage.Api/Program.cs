@@ -3,6 +3,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Bagage.Api;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -37,13 +38,13 @@ builder.Services.AddDbContext<BagageDb>((services, o) => o.UseNpgsql(connection,
         postgres.EnableRetryOnFailure(3, TimeSpan.FromSeconds(1), null);
 }));
 builder.Services.AddScoped<IPasswordHasher<Agent>, PasswordHasher<Agent>>();
-builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = 210_000);
+builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = LoginGuard.Iterations);
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
 {
     Title = "Gestion sécurisée des bagages — API", Version = "v1",
-    Description = "Phase 1 : API .NET 8 et PostgreSQL. Les boutons Try it out exécutent de vraies requêtes."
+    Description = "API .NET 8 et PostgreSQL. Les boutons Try it out exécutent de vraies requêtes."
 }));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {
@@ -60,21 +61,34 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         OnTokenValidated = async context =>
         {
             var db = context.HttpContext.RequestServices.GetRequiredService<BagageDb>();
+            var role = context.Principal?.FindFirstValue("role");
             if (!Guid.TryParse(context.Principal?.FindFirstValue("sub"), out var id) ||
-                !await db.Agents.AnyAsync(a => a.Id == id && a.Actif && a.Role == context.Principal!.FindFirstValue("role")))
+                !int.TryParse(context.Principal?.FindFirstValue("ver"), out var version) ||
+                !await db.Agents.AnyAsync(a => a.Id == id && a.Actif && a.Role == role && a.VersionSession == version))
                 context.Fail("Compte indisponible.");
         }
     };
 });
 builder.Services.AddAuthorization();
+// L'en-tête X-Forwarded-For n'est lu que s'il vient d'un proxy déclaré (Proxies__Connus, adresses ou CIDR).
+// Sans déclaration, il est ignoré : un client ne peut pas choisir sa propre adresse.
+var proxies = ClientAddress.ParseProxies(builder.Configuration["Proxies:Connus"]);
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    o.ForwardLimit = 1;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+    foreach (var network in proxies) o.KnownNetworks.Add(network);
+});
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
     o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
-        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        ClientAddress.Key(ctx),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.AddPolicy("tracking", ctx => RateLimitPartition.GetFixedWindowLimiter(
-        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        ClientAddress.Key(ctx),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 var app = builder.Build();
@@ -104,6 +118,7 @@ if (args.Contains("--bootstrap-admin"))
     return;
 }
 
+if (proxies.Count > 0) app.UseForwardedHeaders();
 app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
@@ -131,3 +146,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapBagageEndpoints(jwtKey);
 app.Run();
+
+// Rend le point d'entrée accessible au projet de tests d'intégration.
+public partial class Program;

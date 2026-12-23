@@ -55,6 +55,15 @@
             "buildTarget": "public:build:development",
             "proxyConfig": "public/proxy.conf.json"
           }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "public/tsconfig.spec.json",
+            "buildTarget": "public:build:development",
+            "runner": "vitest",
+            "watch": false
+          }
         }
       },
       "root": "public",
@@ -111,6 +120,15 @@
           "options": {
             "buildTarget": "agents:build:development",
             "proxyConfig": "agents/proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "agents/tsconfig.spec.json",
+            "buildTarget": "agents:build:development",
+            "runner": "vitest",
+            "watch": false
           }
         }
       },

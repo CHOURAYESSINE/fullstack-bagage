@@ -1,8 +1,11 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom, catchError, throwError } from 'rxjs';
 import { Role, Session } from '../../shared/models';
+
+/** Adresse du site public, imprimée dans le QR code des reçus. Vide : le QR code contient seulement le code. */
+export const PUBLIC_URL = new InjectionToken<string>('PUBLIC_URL');
 
 @Injectable({ providedIn: 'root' })
 export class Auth {

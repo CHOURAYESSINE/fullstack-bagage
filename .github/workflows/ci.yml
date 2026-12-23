@@ -1,0 +1,53 @@
+name: Vérification
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Base jetable du serveur de vérification, sans donnée réelle.
+          POSTGRES_PASSWORD: verification
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet restore FullstackBagage.sln
+      - name: Paquets vulnérables
+        run: |
+          for p in back/*/*.csproj; do dotnet list "$p" package --vulnerable --include-transitive; done | tee audit.txt
+          ! grep -qE 'High|Critical' audit.txt
+      - run: dotnet build FullstackBagage.sln --no-restore -warnaserror
+      - run: dotnet test FullstackBagage.sln --no-build
+        env:
+          BAGAGE_TEST_DB: Host=127.0.0.1;Username=postgres;Password=verification
+  interfaces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: front } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: front/package-lock.json }
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm test
+      - run: npm run build
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntaxe des scripts Bash
+        run: for f in scripts/*.sh infra/*/*.sh database/*.sh; do bash -n "$f"; done
+      - name: Manifests Kubernetes à jour
+        run: python3 infra/kubernetes/render.py && git diff --exit-code --ignore-space-at-eol -- infra/kubernetes

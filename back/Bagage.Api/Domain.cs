@@ -31,8 +31,8 @@ public class Agent
     public string PasswordHash { get; set; } = "";
     [MaxLength(40)] public string Role { get; set; } = "";
     public bool Actif { get; set; } = true;
-    public int EchecsConnexion { get; set; }
-    public DateTimeOffset? VerrouilleJusqua { get; set; }
+    // Incrémentée à chaque changement de rôle, d'état ou de mot de passe : les JWT antérieurs sont refusés.
+    public int VersionSession { get; set; }
     public DateTimeOffset CreeLe { get; set; } = DateTimeOffset.UtcNow;
     public uint Version { get; set; }
 }
@@ -44,6 +44,19 @@ public class Vol
     [MaxLength(3)] public string Origine { get; set; } = "";
     [MaxLength(3)] public string Destination { get; set; } = "";
     public DateTimeOffset DepartPrevu { get; set; }
+    public bool Annule { get; set; }
+    public uint Version { get; set; }
+}
+
+// Échecs comptés par couple identifiant + adresse : un tiers ne peut pas bloquer le compte d'un collègue
+// depuis un autre poste. Aucune ligne ne révèle si l'identifiant existe réellement.
+public class TentativeConnexion
+{
+    [MaxLength(120)] public string Login { get; set; } = "";
+    [MaxLength(64)] public string Adresse { get; set; } = "";
+    public int Echecs { get; set; }
+    public DateTimeOffset DernierEchec { get; set; }
+    public DateTimeOffset? VerrouilleJusqua { get; set; }
 }
 
 public class BagageRecord
@@ -73,6 +86,11 @@ public class HistoriqueStatut
 
 public record LoginRequest(string Login, string Password);
 public record AgentRequest(string Login, string Password, string Role);
+public record AgentUpdateRequest(string? Role, bool? Actif);
+public record PasswordResetRequest(string Password);
+public record PasswordChangeRequest(string Ancien, string Nouveau);
+public record VolAnnulationRequest(bool Annule);
+public record ReaffectationRequest(Guid VolCible);
 public record VolRequest(string Numero, string Origine, string Destination, DateTimeOffset DepartPrevu);
 public record BagageRequest(Guid VolId, string NomPassager, decimal PoidsKg);
 public record StatutRequest(string Statut, string? Motif);

@@ -2,10 +2,10 @@
 async function start() {
   const response = await fetch('/segment.json', { cache: 'no-store', credentials: 'same-origin' });
   if (!response.ok) throw new Error('Configuration indisponible');
-  const config: { allowedOrigins?: unknown } = await response.json();
+  const config: { allowedOrigins?: unknown; publicUrl?: unknown } = await response.json();
   if (!Array.isArray(config.allowedOrigins) || !config.allowedOrigins.includes(location.origin)) throw new Error('Segment refusé');
   const { boot } = await import('./bootstrap');
-  await boot();
+  await boot(typeof config.publicUrl === 'string' ? config.publicUrl.replace(/\/$/, '') : '');
 }
 start().catch(() => {
   document.title = 'Accès non autorisé — Bagage';

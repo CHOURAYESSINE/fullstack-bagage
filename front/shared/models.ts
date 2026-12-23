@@ -4,9 +4,9 @@ export type Role = 'AgentEnregistrement' | 'AgentTri' | 'Superviseur' | 'Adminis
 export const roleLabels: Record<Role, string> = { AgentEnregistrement: 'Enregistrement', AgentTri: 'Tri & manutention', Superviseur: 'Supervision', Administrateur: 'Administration' };
 export const statusLabels: Record<Status, string> = { enregistre: 'Enregistré', trie: 'Trié', charge: 'Chargé', en_vol: 'En vol', livre: 'Livré', perdu: 'Perdu' };
 export interface Tracking { trackingId: string; statut: Status; historique: { statut: Status; horodatage: string }[] }
-export interface Flight { id: string; numero: string; origine: string; destination: string; departPrevu: string }
-export interface Bag { id: string; trackingId: string; volId: string; statut: Status; poidsKg: number; creeLe?: string }
-export interface History { id: string; ancienStatut: Status | null; nouveauStatut: Status; horodatage: string; agentId: string; anomalie: boolean; motif: string | null }
+export interface Flight { id: string; numero: string; origine: string; destination: string; departPrevu: string; annule: boolean }
+export interface Bag { id: string; trackingId: string; volId: string; numeroVol: string; statut: Status; poidsKg: number; creeLe: string; nomPassager?: string | null }
+export interface History { id: string; ancienStatut: Status | null; nouveauStatut: Status; horodatage: string; agentId: string; agentLogin: string; anomalie: boolean; motif: string | null }
 export interface Agent { id: string; login: string; role: Role; actif: boolean }
 export interface Session { accessToken: string; expiresAt: string; role: Role }
 export function errorText(error: unknown): string {
