@@ -38,8 +38,8 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 | [32](32-tests-github.png) | Tests automatiques réussis sur GitHub | 23/12/2026 03:30:02 | Edge, PC Windows 11 |
 | [33](33-wireguard-windows-natif.png) | WireGuard natif : tunnel activé, coupé, rétabli | 23/12/2026 03:20:12 | Terminal, PC Windows 11 |
 | [34](34-attaques-copie-essai.png) | Attaques contre la copie d'essai, fin de la sortie (45 contrôles) | 23/12/2026 12:37:53 | Terminal, PC Windows 11 |
-| [35](35-controle-exterieur.png) | Contrôle du serveur depuis Internet, après correction | 23/12/2026 12:37:53 | Terminal, PC Windows 11 |
-| [36](36-controle-interieur.png) | Contrôle de l'intérieur du serveur, en lecture seule | 23/12/2026 12:37:53 | Terminal, PC Windows 11 |
+| [35](35-controle-exterieur.png) | Contrôle du serveur depuis Internet, après correction | 23/12/2026 13:21:58 | Terminal, PC Windows 11 |
+| [36](36-controle-interieur.png) | Contrôle de l'intérieur du serveur, en lecture seule | 23/12/2026 13:22:50 | Terminal, PC Windows 11 |
 | `27-alertes-ntfy-telephone.png` | Capture du téléphone prise par l'auteur le 23/12 à 03:04, recadrée pour retirer le nom secret du sujet. | | |
 
 ## Comment elles ont été prises
@@ -52,7 +52,7 @@ Version installée sur `vps-4143f12d.vps.ovh.ca` (15.235.254.86, Singapour, Ubun
 - **26** : les durées ont été relevées pendant le redémarrage de 02:55:36 ; les contrôles sont faits au moment de la capture.
 - **28 et 31** : dernier passage ; les échecs précédents sont expliqués dans la [phase 11](../../phases/11-automatisation.md).
 - **32** : page publique du dépôt, ouverte sans connexion à GitHub.
-- **34 à 36** : consoles lancées en même temps, police plus petite. Pour la 34, le début de la sortie est dans la [preuve](../../preuves/phase-12-controle-securite.txt). Commandes dans la [phase 12](../../phases/12-controle-securite.md).
+- **34 à 36** : police plus petite. Les 35 et 36 ont été refaites après la correction de l'adresse des visiteurs. Pour la 34, le début de la sortie est dans la [preuve](../../preuves/phase-12-controle-securite.txt). Commandes dans la [phase 12](../../phases/12-controle-securite.md).
 - **33** : essai fait de 03:13 à 03:15. Sa fenêtre était réduite au moment de la photo ; la capture réaffiche le journal enregistré pendant l'essai.
 
 Passagers, vols et comptes fictifs. Aucune retouche, aucun mot de passe, jeton ou clé visible. Les captures d'octobre restent dans leurs dossiers.

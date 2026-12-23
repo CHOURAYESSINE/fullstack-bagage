@@ -354,3 +354,326 @@ Passages précédents, trop rapides : 8382 et 9549, puis 17892 et 17882 demandes
 
 == Tests GitHub sur le code de cette phase (commit 7acd966)
 api : réussi ; interfaces : réussi ; infrastructure : réussi
+
+======== Second passage du 23/12/2026, 12:06 à 12:23 UTC ========
+Adresses des clients non reproduites.
+
+== VPN actif, coupé, rétabli, avant la correction, tunnel Windows éteint
+sans tunnel : aucune connexion TimeoutError
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+== VPN actif
+OK - Site public HTTPS avec certificat reconnu
+OK - Connexion administrateur via WireGuard Internet direct
+OK - API privee avec JWT autorise
+OK - Faux JWT refuse dans le VPN
+OK - Sans JWT refuse dans le VPN
+OK - Handshake WireGuard recent
+OK - Endpoint WireGuard direct OVH
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+== VPN coupe
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+OK - Temoin : service detecte sur le port 443
+OK - Aucun service sur le port TCP 5432
+OK - Aucun service sur le port TCP 8080
+OK - Aucun service sur le port TCP 8443
+OK - Aucun service sur le port TCP 5005
+OK - Aucun service sur le port TCP 6443
+OK - Aucun service sur le port TCP 16443
+OK - Aucun service sur le port TCP 31443
+OK - Aucun service sur le port TCP 31820
+OK - Swagger non publie
+== VPN retabli
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+OK - Site public HTTPS avec certificat reconnu
+OK - Meme JWT accepte apres retablissement du VPN
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+
+== Vraie adresse des visiteurs : essai dans un Docker jetable du PC (adresses de documentation)
+Les deux derniers ECHEC IPv6 viennent de l'essai : le client avait reçu une seconde adresse (::99), bien transmise.
+== avant
+xff=172.20.0.3
+xff=172.20.0.3
+== installation
+Répartiteur configuré : la vraie adresse des visiteurs est transmise.
+OK - IPv4 client 1
+OK - IPv4 client 2
+OK - IPv6 client 1
+OK - IPv6 client 2
+OK - X-Forwarded-For falsifié ignoré
+OK - En-tête PROXY falsifié refusé
+OK - Entrée 31443 directe, sans PROXY, toujours servie
+rafale client 1 : 62 404 88 429
+OK - client 2 non limité
+rafale v6 client 1 : 62 404 88 429
+OK - client 2 v6 non limité
+autre adresse du même /64, aussitôt : 2 404 28 429
+site, client 1, 300 pages : 208 200 92 429
+OK - client 2, site
+     62 ip=198.51.1.7
+      1 ip=198.51.2.7
+     62 ip=2001:db8:1::7
+     64 ip=2001:db8:1::99
+      1 ip=2001:db8:2::7
+OK - ports publiés inchangés
+règles IPv4 changées :
+règles IPv6 :
+-A DOCKER -d fdb1:bf63:2569::2/128 ! -i br-764872e0be75 -o br-764872e0be75 -p udp -m udp --dport 31820 -j ACCEPT
+-A DOCKER -d fdb1:bf63:2569::2/128 ! -i br-764872e0be75 -o br-764872e0be75 -p tcp -m tcp --dport 31443 -j ACCEPT
+-A DOCKER ! -s fe80::/10 ! -i br-764872e0be75 -p tcp -m tcp --dport 443 -j DNAT --to-destination [fdb1:bf63:2569::2]:31443
+-A DOCKER ! -s fe80::/10 ! -i br-764872e0be75 -p udp -m udp --dport 52820 -j DNAT --to-destination [fdb1:bf63:2569::2]:31820
+autres ports : fin
+OK - adresse interne v6 injoignable de l'extérieur sur 6443
+== redémarrage
+revenu en 9 s
+OK - IPv4 après redémarrage
+ECHEC - IPv6 après redémarrage : obtenu [xff=2001:db8:1::99], attendu [xff=2001:db8:1::7]
+== relance idempotente
+Répartiteur configuré : la vraie adresse des visiteurs est transmise.
+ECHEC - IPv6 : obtenu [xff=2001:db8:1::99], attendu [xff=2001:db8:1::7]
+== retour
+Réglage d'origine remis.
+xff=172.20.0.3
+xff=172.20.0.3
+
+== Installation : disponibilité mesurée quatre fois par seconde depuis le PC
+Premier passage, annulé automatiquement (erreur du test IPv6 lancé sur le serveur) :
+  IPv4 : coupure de 1,1 s ; IPv6 : coupures de 2,5 s et 2,7 s
+Second passage, conservé :
+IPv4 62 essais, 0 échecs
+IPv6 63 essais, 0 échecs
+VPN 59 essais, 0 échecs
+
+Redémarrage du répartiteur :
+IPv4 29 essais, 5 échecs
+  coupure 12:16:11 durée 7.7 s
+IPv6 28 essais, 3 échecs
+  coupure 12:16:11 durée 6.0 s
+VPN 27 essais, 4 échecs
+  coupure 12:16:11 durée 8.6 s
+
+== Limites par client sur le serveur
+70 suivis, PC en IPv4 : 60 réponses 404 (code fictif), 10 refus 429
+Aussitôt, PC en IPv6 : 404 ; serveur : 404 ; PC en IPv4 avec X-Forwarded-For falsifié : 429
+En-tête PROXY falsifié : connexion refusée
+Journal hors VPN : adresse publique en IPv4 et en IPv6
+
+== Cinq anciens comptes de recette désactivés par l'API
+5 réponses 200 ; comptes de recette actifs : 0 ; autres comptes inchangés ; 4 comptes de soutenance : connexion 200
+
+== Infrastructure et supervision
+OK - api : pod pret
+OK - api : conteneurs applicatifs non-root
+OK - api : systeme de fichiers applicatif en lecture seule
+OK - api : aucun jeton de service account monte
+OK - public : pod pret
+OK - public : conteneurs applicatifs non-root
+OK - public : systeme de fichiers applicatif en lecture seule
+OK - public : aucun jeton de service account monte
+OK - agents : pod pret
+OK - agents : conteneurs applicatifs non-root
+OK - agents : systeme de fichiers applicatif en lecture seule
+OK - agents : aucun jeton de service account monte
+OK - db : pod pret
+OK - db : conteneurs applicatifs non-root
+OK - db : systeme de fichiers applicatif en lecture seule
+OK - db : aucun jeton de service account monte
+OK - api : service ClusterIP prive
+OK - db : service ClusterIP prive
+OK - agents : service ClusterIP prive
+OK - Policy refuse par defaut ingress et egress presente
+OK - Repartiteur : vraie adresse des visiteurs transmise
+OK - SSH par cle uniquement et root interdit
+OK - bagage-backup.timer actif
+OK - bagage-supervision.timer actif
+OK - bagage-acces.timer actif
+OK - certbot.timer actif
+OK - Sauvegarde chiffree presente
+OK - Pare-feu UFW actif
+OK - Droits DB : historique ajout seul, sans CREATE
+Bilan : 29 OK, 0 ECHEC
+
+OK - Site public accessible en HTTPS
+OK - Suivi public relié à la base
+OK - API et interfaces prêtes dans Kubernetes
+OK - PostgreSQL prêt
+OK - Sauvegarde chiffrée de moins de 26 heures
+OK - Certificat TLS valable plus de 14 jours
+OK - Disque utilisé à moins de 85 %
+
+== VPN actif, coupé, rétabli, puis recette
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+== VPN actif
+OK - Site public HTTPS avec certificat reconnu
+OK - Connexion administrateur via WireGuard Internet direct
+OK - API privee avec JWT autorise
+OK - Faux JWT refuse dans le VPN
+OK - Sans JWT refuse dans le VPN
+OK - Handshake WireGuard recent
+OK - Endpoint WireGuard direct OVH
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+== VPN coupe
+OK - Site public HTTPS avec certificat reconnu
+OK - API privee inaccessible hors VPN avec le meme JWT
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+OK - Temoin : service detecte sur le port 443
+OK - Aucun service sur le port TCP 5432
+OK - Aucun service sur le port TCP 8080
+OK - Aucun service sur le port TCP 8443
+OK - Aucun service sur le port TCP 5005
+OK - Aucun service sur le port TCP 6443
+OK - Aucun service sur le port TCP 16443
+OK - Aucun service sur le port TCP 31443
+OK - Aucun service sur le port TCP 31820
+OK - Swagger non publie
+== VPN retabli
+Client WireGuard actif ; seule la destination 10.77.0.1 passe par le tunnel.
+OK - Site public HTTPS avec certificat reconnu
+OK - Meme JWT accepte apres retablissement du VPN
+OK - Route publique privee refusee users
+OK - Route publique privee refusee bagages
+OK - Route publique privee refusee vols
+OK - Route publique privee refusee auth/login
+== RECETTE
+OK - Connexion administrateur initial
+OK - Creation compte fictif Superviseur
+OK - Connexion Superviseur
+OK - Creation compte fictif AgentEnregistrement
+OK - Connexion AgentEnregistrement
+OK - Creation compte fictif AgentTri
+OK - Connexion AgentTri
+OK - Creation compte fictif Administrateur
+OK - Connexion Administrateur
+OK - Superviseur cree vol
+OK - Agent tri ne cree pas de vol
+OK - Administrateur sans droits metier
+OK - Superviseur sans gestion des comptes
+OK - Agent enregistrement sans liste globale
+OK - Sans JWT : API privee refusee
+OK - JWT signature falsifiee refuse
+OK - Enregistrement bagage par role autorise
+OK - Agent enregistrement sans mise a jour statut
+OK - Saut etape agent tri refuse
+OK - Cycle normal vers trie
+OK - Cycle normal vers charge
+OK - Cycle normal vers en_vol
+OK - Cycle normal vers livre
+OK - Repetition meme statut refusee
+OK - Historique complet : cinq evenements
+OK - Tracabilite : agent et date sur chaque evenement
+OK - Suivi public livre et cinq evenements
+OK - Suivi public sans identite, motif ou agent
+OK - Enregistrement bagage par role autorise
+OK - Declaration perdu depuis enregistre
+OK - Recuperation sans motif superviseur refusee
+OK - Recuperation motivee par superviseur
+OK - Anomalie conservee avec motif dans historique prive
+OK - Filtrage par vol et statut
+OK - Poids invalide refuse
+OK - Public refuse users avec JWT valide
+OK - Public refuse vols avec JWT valide
+OK - Public refuse bagages avec JWT valide
+OK - Public refuse auth/login avec JWT valide
+OK - Ecriture suivi public interdite
+OK - Tracking malforme retourne 404
+OK - Desactivation du compte agent tri
+OK - Compte desactive : session en cours refusee
+OK - Compte desactive : bon mot de passe refuse
+Attente du renouvellement de la fenetre de limitation avant le test de verrouillage.
+OK - Compte fictif de verrouillage cree
+OK - Echec connexion 1
+OK - Echec connexion 2
+OK - Echec connexion 3
+OK - Echec connexion 4
+OK - Echec connexion 5
+OK - Verrouillage refuse mot de passe correct
+OK - Limitation debit connexion
+Comptes de recette desactives : 5 sur 5
+
+== Attaques contre la copie d'essai, nouveau réglage
+OK - Conteneurs d'essai supprimés
+
+== Contrôle extérieur (capture 35)
+2026-12-23T13:21:58.1915203+01:00
+PS> python C:\Users\User\Desktop\fullstack-bagage\scripts\Controle-Exterieur.py vps-4143f12d.vps.ovh.ca
+OK - TLS 1.0 refusé : TLSV1_ALERT_PROTOCOL_VERSION
+OK - TLS 1.1 refusé : TLSV1_ALERT_PROTOCOL_VERSION
+OK - TLS 1.2 accepté : ECDHE-ECDSA-AES256-GCM-SHA384
+OK - TLS 1.3 accepté : TLS_AES_256_GCM_SHA384
+OK - Suites TLS 1.2 : 3 acceptées sur 137, toutes modernes
+OK - Certificat reconnu, au bon nom, valable plus de 14 jours : Let's Encrypt, 89 jours
+OK - En-tête strict-transport-security
+OK - En-tête x-content-type-options
+OK - En-tête x-frame-options
+OK - En-tête referrer-policy
+OK - En-tête permissions-policy
+OK - En-tête cross-origin-opener-policy
+OK - En-tête content-security-policy
+OK - Version du serveur non affichée
+OK - Méthode POST refusée : [405, 403]
+OK - Méthode PUT refusée : [405, 403]
+OK - Méthode DELETE refusée : [405, 403]
+OK - Méthode PATCH refusée : [405, 403]
+OK - Méthode TRACE refusée : [405, 405]
+OK - Méthode CONNECT refusée : [400, 400]
+OK - Routes internes : 6 adresses, aucune n’atteint l’API
+OK - Chemins déguisés vers les routes internes : 24 adresses, aucune n’atteint l’API
+OK - En-têtes de réécriture ignorés
+OK - Fichiers sensibles : 18 adresses, aucun contenu
+OK - Requête ambiguë refusée (Content-Length et Transfer-Encoding) : [400]
+OK - Requête ambiguë refusée (deux Content-Length) : [400]
+OK - Requête ambiguë refusée (Transfer-Encoding inconnu) : [501]
+OK - Requête ambiguë refusée (espace avant les deux-points) : [400]
+OK - Erreurs sans détail technique : [404, 404, 400, 400, 413]
+OK - WireGuard muet pour un inconnu (UDP 52820)
+OK - Débit des routes internes limité : rafale de 200 requêtes : 120 refus 404, 80 refus 429 en 4.9 s
+OK - Site public disponible juste après la rafale
+Bilan du 23/12/2026 13:22 : 32 OK, 0 ECHEC
+
+== Contrôle intérieur (capture 36)
+2026-12-23T13:22:50.6886138+01:00
+PS> ssh ubuntu@vps-4143f12d.vps.ovh.ca sudo bash /opt/fullstack-bagage/scripts/Controle-Interieur.sh
+OK - Aucune mise à jour de sécurité en attente
+OK - Mises à jour de sécurité automatiques actives
+OK - Aucun redémarrage en attente
+OK - Ports ouverts sur Internet : 22 et 443 en TCP, 52820 en UDP seulement
+OK - Pare-feu actif, entrées refusées par défaut
+OK - SSH : mot de passe et root interdits
+OK - Un seul compte root, une seule clé SSH autorisée
+OK - SSH : aucun échange de clés ni chiffrement ancien
+INFO - SSH, 24 dernières heures : 5030 essais étrangers refusés, 1 connexion(s) par mot de passe avant son interdiction
+OK - Secrets, clés et sauvegardes lisibles par root seulement
+OK - Accès administrateur Kubernetes lisible par root seulement
+OK - Aucun fichier système modifiable par tous
+OK - Socket Docker monté dans aucun conteneur
+INFO - Conteneurs Docker privilégiés : 2 (nœud et répartiteur k3d, nécessaires à k3d)
+OK - Pods : aucun privilège, sans root, lecture seule, sans jeton Kubernetes
+OK - Réseau des pods fermé par défaut
+OK - Secrets Kubernetes chiffrés sur le disque
+OK - Aucun droit Kubernetes donné à l'application
+OK - Compte SQL de l'application sans privilège
+INFO - Versions : Docker 29.1.3, k3s v1.35.5+k3s1, PostgreSQL 16.16, nginx/1.30.9
+INFO - VPN : pair 10.77.0.2/32 autorisé, dernier contact 23/12/2026 12:21 UTC
+INFO - VPN : pair 10.77.0.3/32 autorisé, dernier contact 23/12/2026 12:01 UTC
+INFO - Comptes Administrateur : 2 actifs, 3 désactivés
+INFO - Comptes AgentEnregistrement : 1 actifs, 5 désactivés
+INFO - Comptes AgentTri : 1 actifs, 6 désactivés
+INFO - Comptes Superviseur : 1 actifs, 3 désactivés
+INFO - Comptes de recette encore actifs : 0
+Bilan du 23/12/2026 12:22 UTC : 17 OK, 0 ECHEC

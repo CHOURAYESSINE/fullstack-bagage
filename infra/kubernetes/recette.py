@@ -26,11 +26,11 @@ def patch(bag,status,token,motif=None):
     return req('/api/bagages/'+bag['id']+'/statut',token,body,'PATCH')
 try:
     admin=login(json.loads(pathlib.Path('/login/admin.json').read_text(encoding='utf-8-sig')))
-    tokens={}
+    tokens={};acces={}
     for role in ('Superviseur','AgentEnregistrement','AgentTri','Administrateur'):
         account={'login':'recette.'+secrets.token_hex(8),'password':'Aa1!'+secrets.token_hex(20),'role':role}
         status,body=req('/api/users',admin,account);check('Creation compte fictif '+role,status==201);comptes.append(json.loads(body)['id'])
-        tokens[role]=login(account)
+        tokens[role]=login(account);acces[role]=(comptes[-1],account)
     supervisor=tokens['Superviseur'];tri=tokens['AgentTri'];agent=tokens['AgentEnregistrement']
     flight={'numero':'RF'+secrets.token_hex(4).upper(),'origine':'SFA','destination':'CDG','departPrevu':(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=2)).isoformat()}
     status,body=req('/api/vols',supervisor,flight);check('Superviseur cree vol',status==201);vol=json.loads(body)
@@ -67,6 +67,10 @@ try:
         check('Public refuse '+route+' avec JWT valide',req('/api/'+route,supervisor,base=public)[0]==404)
     check('Ecriture suivi public interdite',req('/api/track/'+bag['trackingId'],supervisor,{'statut':'perdu'},'PATCH',public)[0]==403)
     check('Tracking malforme retourne 404',req('/api/track/invalide',base=public)[0]==404)
+    ident,account=acces['AgentTri']
+    check('Desactivation du compte agent tri',req('/api/users/'+ident,admin,{'actif':False},'PATCH')[0]==200)
+    check('Compte desactive : session en cours refusee',req('/api/bagages',tri)[0]==401)
+    check('Compte desactive : bon mot de passe refuse',req('/api/auth/login',body=account)[0]==401)
     print('Attente du renouvellement de la fenetre de limitation avant le test de verrouillage.',flush=True)
     time.sleep(30);time.sleep(30)
     locked={'login':'recette.lock.'+secrets.token_hex(8),'password':'Aa1!'+secrets.token_hex(20),'role':'AgentTri'}

@@ -61,7 +61,10 @@ for name in ('public','agents'):
         extra['initContainers']=[dict(name='wireguard',image='fullstack-bagage-network-tools:latest',imagePullPolicy='IfNotPresent',command=['sh','/setup/setup.sh'],securityContext=dict(runAsUser=0,allowPrivilegeEscalation=False,readOnlyRootFilesystem=True,capabilities=dict(drop=['ALL'],add=['NET_ADMIN'])),volumeMounts=[mount('wg','/wireguard'),mount('setup','/setup'),mount('tmp','/tmp')])]
     d=deployment(name,[c],vols,**extra)
     d['spec']['template']['spec']['securityContext']['fsGroup']=101
-    items += [d,service(name,name,8443,node=31443 if name=='public' else None)]
+    s=service(name,name,8443,node=31443 if name=='public' else None)
+    # Seconde entrée, interne au réseau k3d : le répartiteur y transmet l'adresse du visiteur.
+    if name=='public': s['spec']['ports'].append(dict(name='proxy',port=8444,targetPort=8444,protocol='TCP',nodePort=31444))
+    items += [d,s]
 items.append(service('wireguard','agents',51820,node=31820,protocol='UDP'))
 write('30-applications.json',items)
 
@@ -71,7 +74,7 @@ def ingress(name, app, ports, peers=None):
     rule=dict(ports=[dict(protocol=proto,port=p) for p,proto in ports])
     if peers is not None: rule['from']=[dict(podSelector=dict(matchLabels=dict(app=a))) for a in peers]
     return obj('NetworkPolicy',name,spec=dict(podSelector=dict(matchLabels=dict(app=app)),policyTypes=['Ingress'],ingress=[rule]))
-policies += [ingress('public-https','public',[(8443,'TCP')]),ingress('vpn-udp','agents',[(51820,'UDP')]),ingress('api-from-proxies','api',[(8080,'TCP')],['public','agents']),ingress('database-from-api-and-migrations','db',[(5432,'TCP')],['api','migrate','bootstrap'])]
+policies += [ingress('public-https','public',[(8443,'TCP'),(8444,'TCP')]),ingress('vpn-udp','agents',[(51820,'UDP')]),ingress('api-from-proxies','api',[(8080,'TCP')],['public','agents']),ingress('database-from-api-and-migrations','db',[(5432,'TCP')],['api','migrate','bootstrap'])]
 for source,target,port in [('public','api',8080),('agents','api',8080),('api','db',5432),('migrate','db',5432),('bootstrap','db',5432)]:
     policies.append(obj('NetworkPolicy',source+'-to-'+target,spec=dict(podSelector=dict(matchLabels=dict(app=source)),policyTypes=['Egress'],egress=[dict(to=[dict(podSelector=dict(matchLabels=dict(app=target)))],ports=[dict(protocol='TCP',port=port)])])))
 write('05-network-policies.json',policies)

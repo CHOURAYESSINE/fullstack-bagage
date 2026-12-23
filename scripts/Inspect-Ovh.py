@@ -25,6 +25,10 @@ check('Policy refuse par defaut ingress et egress presente',refus)
 def ssh_cle():
     ssh=run('sshd','-T')
     return 'passwordauthentication no' in ssh and 'permitrootlogin no' in ssh and 'kbdinteractiveauthentication no' in ssh
+def adresse_reelle():
+    reseaux=json.loads(run('docker','inspect','k3d-bagage-serverlb','--format','{{json .NetworkSettings.Networks}}'))
+    return 'bagage-ipv6' in reseaux and 'proxy_protocol on;' in run('docker','exec','k3d-bagage-serverlb','cat','/etc/nginx/nginx.conf')
+check('Repartiteur : vraie adresse des visiteurs transmise',adresse_reelle)
 check('SSH par cle uniquement et root interdit',ssh_cle)
 for timer in ('bagage-backup.timer','bagage-supervision.timer','bagage-acces.timer','certbot.timer'):check(timer+' actif',lambda:run('systemctl','is-active',timer)=='active')
 check('Sauvegarde chiffree presente',lambda:any(p.stat().st_size>0 for p in pathlib.Path('/opt/fullstack-bagage/work/phase-05/backups').glob('*.dump.cms')))

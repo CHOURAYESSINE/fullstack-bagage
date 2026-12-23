@@ -26,7 +26,8 @@ for image in fullstack-bagage-api:phase04 fullstack-bagage-network-tools:latest 
   present || docker save "$image" | docker exec -i k3d-bagage-server-0 ctr -n k8s.io images import -
   present || { echo "Image absente du cluster : $image" >&2; exit 1; }
 done
-python3 scripts/Prepare-Ovh.py
+# Réseau privé du répartiteur, seul autorisé à transmettre l'adresse des visiteurs.
+BAGAGE_RESEAU=$(docker network inspect k3d-bagage --format '{{(index .IPAM.Config 0).Subnet}}') python3 scripts/Prepare-Ovh.py
 docker run --rm --mount type=bind,source=/opt/fullstack-bagage/work/phase-05,target=/secrets fullstack-bagage-network-tools sh /secrets/init-secrets.sh
 # The private agent CA stays separate from the public browser certificate.
 tls=/etc/letsencrypt/live/$BAGAGE_HOTE
@@ -65,4 +66,5 @@ apply work/phase-05/30-applications.json
 # Même étiquette d'image qu'avant : le redémarrage charge la nouvelle version.
 k -n bagage rollout restart deployment/api deployment/public deployment/agents
 for name in api public agents; do k -n bagage rollout status deployment/$name --timeout=180s; done
+bash scripts/Configurer-Repartiteur.sh
 echo 'OVH : applications prêtes ; HTTPS public et WireGuard déployés. Validation externe à effectuer.'

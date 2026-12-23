@@ -281,6 +281,13 @@
             "targetPort": 8443,
             "protocol": "TCP",
             "nodePort": 31443
+          },
+          {
+            "name": "proxy",
+            "port": 8444,
+            "targetPort": 8444,
+            "protocol": "TCP",
+            "nodePort": 31444
           }
         ],
         "externalTrafficPolicy": "Local"

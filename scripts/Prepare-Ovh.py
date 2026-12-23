@@ -17,7 +17,7 @@ s = json.loads(credential.read_text())
 config = json.loads((root/'infra/kubernetes/00-config.json').read_text(encoding='utf-8-sig'))
 for item in config['items']:
     if item['metadata']['name'] == 'public-nginx':
-        item['data']['default.conf'] = item['data']['default.conf'].replace('localhost:15443', hote).replace('server_name localhost 127.0.0.1;', f'server_name {hote};')
+        item['data']['default.conf'] = item['data']['default.conf'].replace('localhost:15443', hote).replace('server_name localhost 127.0.0.1;', f'server_name {hote};').replace('172.20.0.0/16', os.environ.get('BAGAGE_RESEAU') or '172.20.0.0/16')
     # Adresse publique imprimée dans le QR code des reçus.
     if item['metadata']['name'] == 'agents-nginx':
         item['data']['segment.json'] = item['data']['segment.json'].replace('localhost:15443', hote)
